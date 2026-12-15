@@ -5,8 +5,12 @@
 ; foreground, 0.06)), four emissive edge boxes at ±ARENA, three orbiting vortex
 ; point-rings (radii ARENA*0.8/*0.55/*0.3, 110/80/50 points, +0.1/−0.16/+0.24
 ; rad/s — transforms populated by scripts/arena.gd) and ~130 rising dust motes.
-; Floor/panel/edges are unshaded flat palette colors like the web's
-; MeshBasicMaterial; colors are the fixed dark palette in linear space.
+; Floor and panel are unshaded flat palette colors — the web's MeshBasicMaterial
+; equivalents; the edges are shaded emissive accent, matching the web's lit
+; MeshStandardMaterial edge. Colors are the fixed dark palette in linear space.
+; The web's GridHelper and Fog are intentionally not ported (see the ticket
+; resolution: the grid is not in any ticket checklist, and fog is invisible
+; here because the floor color equals the background color).
 
 [ext_resource type="Script" path="res://scripts/arena.gd" id="1_arena"]
 
@@ -129,7 +133,7 @@ multimesh = SubResource("MM3")
 material_override = SubResource("MatDot")
 
 [node name="Dust" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
 amount = 130
 lifetime = 40.0
 preprocess = 40.0

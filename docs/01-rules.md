@@ -15,7 +15,8 @@ Godot: a fixed `Camera3D` with equivalent framing, or a 3D project with clear bo
 - Movement speed **8.5 u/s analog** (0..1), clamped to `±(ARENA - 0.6)`.
 - Orientation toward the movement direction with damping (damp/lerp of the wrapped angle).
 - Animation: vertical bob while running (`|sin(t*11)| * 0.08`), legs/arms in opposite phase
-  (`sin(t*12) * 0.7` legs, `* 0.55` arms), headband ribbons fluttering
+  (`speedNorm * sin(t*12) * 0.7` legs, `* 0.55` arms — the swing amplitude scales with the
+  damped speed so limbs settle when idle), headband ribbons fluttering
   (`0.45 + speedNorm*0.75 + sin(t*9)*0.12*(0.4+speedNorm)`).
 - Rig: capsule body, sphere head, torus headband + scarf (emissive), light visor, ribbons hanging
   from the headband, katana on the back. Visual scale ~1.45 (height ~3.2 u).

@@ -7,8 +7,15 @@ extends Node3D
 ## *0.55 / *0.3 carrying 110 / 80 / 50 points orbiting at +0.1 / −0.16 / +0.24
 ## rad/s (handoff §3, Vórtice).
 
-# [radius, point count, orbit speed in rad/s] — handoff §3 (Vórtice).
-const RINGS := [[7.2, 110, 0.1], [4.95, 80, -0.16], [2.7, 50, 0.24]]
+# Ring config copied 1:1 from the web reference (`build()`): radii ARENA*0.8 /
+# *0.55 / *0.3 carrying 110 / 80 / 50 points orbiting at +0.1 / −0.16 / +0.24
+# rad/s (handoff §3, Vórtice). Keyed entries so radius/points/speed are
+# self-describing at every use site.
+const RINGS := [
+	{"radius": 7.2, "points": 110, "speed": 0.1},
+	{"radius": 4.95, "points": 80, "speed": -0.16},
+	{"radius": 2.7, "points": 50, "speed": 0.24},
+]
 const RING_Y := 0.03 ## Rings sit just above the panel (web: vortex group at y = 0.03).
 
 @onready var _rings: Array[MultiMeshInstance3D] = [$Vortex/Ring1, $Vortex/Ring2, $Vortex/Ring3]
@@ -16,8 +23,8 @@ const RING_Y := 0.03 ## Rings sit just above the panel (web: vortex group at y =
 
 func _ready() -> void:
 	for i in _rings.size():
-		var radius: float = RINGS[i][0]
-		var count: int = RINGS[i][1]
+		var radius: float = RINGS[i].radius
+		var count: int = RINGS[i].points
 		var multimesh := _rings[i].multimesh
 		var transform := Transform3D()
 		for j in count:
@@ -28,5 +35,5 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	for i in _rings.size():
-		var speed: float = RINGS[i][2]
+		var speed: float = RINGS[i].speed
 		_rings[i].rotation.y += speed * delta

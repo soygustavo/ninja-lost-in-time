@@ -62,11 +62,11 @@ func _move(input: Vector2, delta: float) -> void:
 ## fluttering with speed, legs and arms swinging in opposite phase.
 func _animate(delta: float) -> void:
 	_anim_time += delta
-	_speed_norm = dampf(_speed_norm, _target_speed_norm, SPEED_NORM_LAMBDA, delta)
+	_speed_norm = damp_value(_speed_norm, _target_speed_norm, SPEED_NORM_LAMBDA, delta)
 	if _speed_norm > 0.1:
 		position.y = absf(sin(_anim_time * 11.0)) * 0.08
 	else:
-		position.y = dampf(position.y, 0.0, BOB_DAMP_LAMBDA, delta)
+		position.y = damp_value(position.y, 0.0, BOB_DAMP_LAMBDA, delta)
 	var swing := 0.45 + _speed_norm * 0.75 + sin(_anim_time * 9.0) * 0.12 * (0.4 + _speed_norm)
 	_ribbon_l.rotation.x = swing
 	_ribbon_r.rotation.x = swing * 0.92
@@ -80,7 +80,7 @@ func _animate(delta: float) -> void:
 
 
 ## Exponential damping toward `to` (port of three.js `MathUtils.damp`).
-static func dampf(from: float, to: float, lambda: float, dt: float) -> float:
+static func damp_value(from: float, to: float, lambda: float, dt: float) -> float:
 	return from + (to - from) * (1.0 - exp(-lambda * dt))
 
 

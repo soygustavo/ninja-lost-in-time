@@ -44,7 +44,7 @@ rings = 4
 
 [sub_resource type="CapsuleMesh" id="MeshArm"]
 radius = 0.1
-height = 0.64
+height = 0.52
 radial_segments = 10
 rings = 4
 
