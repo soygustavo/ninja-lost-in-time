@@ -9,4 +9,5 @@ Same game, adapted to touch, published on Google Play as a signed AAB.
 - **Closed wayfinder map (decisions):** [.scratch/chrono-ninja-native/map.md](.scratch/chrono-ninja-native/map.md)
 
 All in-game text is Spanish, copied 1:1 from the web version. Package:
-`com.apps77g.chrononinja`. Project docs land in `docs/` with ticket 01.
+`com.apps77g.chrononinja`. Project docs: [docs/](docs/) — the seven handoff docs in English
+(vision, rules, controls, Godot map, Android, powerups handoff, verification).
