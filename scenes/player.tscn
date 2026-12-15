@@ -1,0 +1,176 @@
+[gd_scene load_steps=17 format=3]
+
+; The ninja rig (ticket 03), mirrored 1:1 from the web reference's build():
+; dark cloth, glowing headband + scarf with streaming ribbons, light visor,
+; katana on the back. Local coordinates are the web reference's; the root is
+; scaled 1.45 so the rig stands ~3.2 u tall (handoff §1, Jugador). Colors are
+; the fixed dark palette in linear space (docs/01-rules.md, Colors). Limb and
+; ribbon pivots are Node3D parents so the scripts can swing them from the hip /
+; shoulder / headband like the web reference's translated geometries.
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+
+[sub_resource type="StandardMaterial3D" id="MatCloth"]
+albedo_color = Color(0.0529, 0.0648, 0.1384, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatHead"]
+albedo_color = Color(0.1732, 0.196, 0.3253, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="MatAccent"]
+albedo_color = Color(0.1946, 0.3613, 0.9301, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.1946, 0.3613, 0.9301, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="StandardMaterial3D" id="MatSteel"]
+albedo_color = Color(0.6381, 0.6638, 0.8035, 1)
+metallic = 0.55
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="MatVisor"]
+albedo_color = Color(0.7587, 0.7759, 0.869, 1)
+emission_enabled = true
+emission = Color(0.7587, 0.7759, 0.869, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="CapsuleMesh" id="MeshLeg"]
+radius = 0.13
+height = 0.56
+radial_segments = 10
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="MeshArm"]
+radius = 0.1
+height = 0.64
+radial_segments = 10
+rings = 4
+
+[sub_resource type="CapsuleMesh" id="MeshBody"]
+radius = 0.4
+height = 1.35
+radial_segments = 14
+rings = 6
+
+[sub_resource type="SphereMesh" id="MeshHead"]
+radius = 0.34
+height = 0.68
+radial_segments = 20
+rings = 16
+
+[sub_resource type="TorusMesh" id="MeshBand"]
+inner_radius = 0.285
+outer_radius = 0.405
+rings = 26
+ring_segments = 10
+
+[sub_resource type="TorusMesh" id="MeshScarf"]
+inner_radius = 0.19
+outer_radius = 0.37
+rings = 22
+ring_segments = 10
+
+[sub_resource type="BoxMesh" id="MeshVisor"]
+size = Vector3(0.48, 0.09, 0.08)
+
+[sub_resource type="BoxMesh" id="MeshRibbon"]
+size = Vector3(0.1, 0.55, 0.03)
+
+[sub_resource type="BoxMesh" id="MeshBlade"]
+size = Vector3(0.06, 1.35, 0.1)
+
+[sub_resource type="BoxMesh" id="MeshHilt"]
+size = Vector3(0.08, 0.4, 0.12)
+
+[node name="Player" type="Node3D"]
+script = ExtResource("1_player")
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, 0, 0, 0)
+
+[node name="LegL" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.62, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+mesh = SubResource("MeshLeg")
+material_override = SubResource("MatCloth")
+
+[node name="LegR" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.62, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="LegR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+mesh = SubResource("MeshLeg")
+material_override = SubResource("MatCloth")
+
+[node name="ArmL" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 1.35, 0)
+rotation_degrees = Vector3(0, 0, 17.1887)
+
+[node name="Mesh" type="MeshInstance3D" parent="ArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("MeshArm")
+material_override = SubResource("MatCloth")
+
+[node name="ArmR" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 1.35, 0)
+rotation_degrees = Vector3(0, 0, -17.1887)
+
+[node name="Mesh" type="MeshInstance3D" parent="ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("MeshArm")
+material_override = SubResource("MatCloth")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("MeshBody")
+material_override = SubResource("MatCloth")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+mesh = SubResource("MeshHead")
+material_override = SubResource("MatHead")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
+mesh = SubResource("MeshBand")
+material_override = SubResource("MatAccent")
+
+[node name="Scarf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("MeshScarf")
+material_override = SubResource("MatAccent")
+
+[node name="Visor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.87, 0.29)
+mesh = SubResource("MeshVisor")
+material_override = SubResource("MatVisor")
+
+[node name="RibbonL" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.95, -0.31)
+
+[node name="Mesh" type="MeshInstance3D" parent="RibbonL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.275, 0)
+mesh = SubResource("MeshRibbon")
+material_override = SubResource("MatAccent")
+
+[node name="RibbonR" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.95, -0.31)
+
+[node name="Mesh" type="MeshInstance3D" parent="RibbonR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.275, 0)
+mesh = SubResource("MeshRibbon")
+material_override = SubResource("MatAccent")
+
+[node name="Blade" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.25, -0.36)
+rotation_degrees = Vector3(-8.5944, 0, 37.2446)
+mesh = SubResource("MeshBlade")
+material_override = SubResource("MatSteel")
+
+[node name="Hilt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.72, -0.36)
+rotation_degrees = Vector3(0, 0, 37.2446)
+mesh = SubResource("MeshHilt")
+material_override = SubResource("MatCloth")

@@ -1,28 +1,43 @@
-[gd_scene format=3]
+[gd_scene load_steps=5 format=3]
 
-; Throwaway scaffold scene (ticket 01): the label is diagnostic text proving the
-; machine→phone pipeline, not game content. In-game text is Spanish, copied 1:1
-; from the web version (docs/00-vision.md, decision 6); the arena replaces this
-; scene in ticket 03.
+; Main scene (ticket 03): fixed dark arena + articulated ninja + fixed tilted
+; camera, keyboard-driven for development. Replaces the ticket-01 scaffold.
+; WorldEnvironment carries the fixed dark palette (background #1a1b26); glow is
+; deliberately NOT enabled here — bloom belongs to the polish pass (ticket 12).
+; The sun mirrors the web reference: DirectionalLight white 1.5 at (6, 15, 8);
+; shadows are off for now (no ShadowMaterial equivalent in Godot, mobile budget,
+; and the flat unshaded floor matches the web's MeshBasicMaterial floor).
 
-[node name="Main" type="ColorRect"]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.101961, 0.105882, 0.14902, 1)
+[ext_resource type="Script" path="res://scripts/camera.gd" id="1_camera"]
+[ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
 
-[node name="Label" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 40
-theme_override_colors/font_color = Color(0.662745, 0.694118, 0.839216, 1)
-text = "NINJA DEL TIEMPO
-scaffold OK"
-horizontal_alignment = 1
-vertical_alignment = 1
+[sub_resource type="Environment" id="EnvMain"]
+background_mode = 1
+background_color = Color(0.0103, 0.011, 0.0194, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 0
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("EnvMain")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 15, 8)
+rotation_degrees = Vector3(-56.32, 36.87, 0)
+light_energy = 1.5
+shadow_enabled = false
+
+[node name="Camera" type="Camera3D" parent="."]
+script = ExtResource("1_camera")
+fov = 50.0
+near = 0.1
+far = 200.0
+current = true
+
+[node name="Arena" parent="." instance=ExtResource("2_arena")]
+
+[node name="Player" parent="." instance=ExtResource("3_player")]

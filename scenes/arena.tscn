@@ -1,0 +1,139 @@
+[gd_scene load_steps=16 format=3]
+
+; The arena (ticket 03), mirrored 1:1 from the web reference's build(): a 90x90
+; background floor, the 19.5x19.5 arena panel (ARENA*2+1.5, mix(background,
+; foreground, 0.06)), four emissive edge boxes at ±ARENA, three orbiting vortex
+; point-rings (radii ARENA*0.8/*0.55/*0.3, 110/80/50 points, +0.1/−0.16/+0.24
+; rad/s — transforms populated by scripts/arena.gd) and ~130 rising dust motes.
+; Floor/panel/edges are unshaded flat palette colors like the web's
+; MeshBasicMaterial; colors are the fixed dark palette in linear space.
+
+[ext_resource type="Script" path="res://scripts/arena.gd" id="1_arena"]
+
+[sub_resource type="StandardMaterial3D" id="MatFloor"]
+shading_mode = 0
+albedo_color = Color(0.0103, 0.011, 0.0194, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatPanel"]
+shading_mode = 0
+albedo_color = Color(0.0335, 0.0367, 0.0586, 1)
+
+[sub_resource type="StandardMaterial3D" id="MatEdge"]
+albedo_color = Color(0.1946, 0.3613, 0.9301, 1)
+emission_enabled = true
+emission = Color(0.1946, 0.3613, 0.9301, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="StandardMaterial3D" id="MatDot"]
+shading_mode = 0
+transparency = 1
+albedo_color = Color(0.1946, 0.3613, 0.9301, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="MatDust"]
+shading_mode = 0
+transparency = 1
+albedo_color = Color(0.3968, 0.4397, 0.6724, 0.45)
+
+[sub_resource type="PlaneMesh" id="MeshFloor"]
+size = Vector2(90, 90)
+
+[sub_resource type="PlaneMesh" id="MeshPanel"]
+size = Vector2(19.5, 19.5)
+
+[sub_resource type="BoxMesh" id="MeshEdge"]
+size = Vector3(18.3, 0.12, 0.16)
+
+[sub_resource type="SphereMesh" id="MeshDot"]
+radius = 0.045
+height = 0.09
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="MeshDust"]
+radius = 0.03
+height = 0.06
+radial_segments = 6
+rings = 4
+
+[sub_resource type="MultiMesh" id="MM1"]
+transform_format = 1
+instance_count = 110
+mesh = SubResource("MeshDot")
+
+[sub_resource type="MultiMesh" id="MM2"]
+transform_format = 1
+instance_count = 80
+mesh = SubResource("MeshDot")
+
+[sub_resource type="MultiMesh" id="MM3"]
+transform_format = 1
+instance_count = 50
+mesh = SubResource("MeshDot")
+
+[sub_resource type="ParticleProcessMaterial" id="PPM"]
+lifetime_randomness = 0.5
+emission_shape = 3
+emission_box_extents = Vector3(12, 3.25, 12)
+direction = Vector3(0, 1, 0)
+spread = 0.0
+initial_velocity_min = 0.1
+initial_velocity_max = 0.22
+gravity = Vector3(0, 0, 0)
+
+[node name="Arena" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("MeshFloor")
+material_override = SubResource("MatFloor")
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.004, 0)
+mesh = SubResource("MeshPanel")
+material_override = SubResource("MatPanel")
+
+[node name="EdgeN" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -9)
+mesh = SubResource("MeshEdge")
+material_override = SubResource("MatEdge")
+
+[node name="EdgeS" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 9)
+mesh = SubResource("MeshEdge")
+material_override = SubResource("MatEdge")
+
+[node name="EdgeW" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.06, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("MeshEdge")
+material_override = SubResource("MatEdge")
+
+[node name="EdgeE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.06, 0)
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("MeshEdge")
+material_override = SubResource("MatEdge")
+
+[node name="Vortex" type="Node3D" parent="."]
+
+[node name="Ring1" type="MultiMeshInstance3D" parent="Vortex"]
+multimesh = SubResource("MM1")
+material_override = SubResource("MatDot")
+
+[node name="Ring2" type="MultiMeshInstance3D" parent="Vortex"]
+multimesh = SubResource("MM2")
+material_override = SubResource("MatDot")
+
+[node name="Ring3" type="MultiMeshInstance3D" parent="Vortex"]
+multimesh = SubResource("MM3")
+material_override = SubResource("MatDot")
+
+[node name="Dust" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 0)
+amount = 130
+lifetime = 40.0
+preprocess = 40.0
+visibility_aabb = AABB(-20, -20, -20, 40, 60, 40)
+process_material = SubResource("PPM")
+draw_pass_1 = SubResource("MeshDust")
+material_override = SubResource("MatDust")
