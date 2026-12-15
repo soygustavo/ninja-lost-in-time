@@ -64,6 +64,11 @@ Rotation every **22 s**; on change: current enemies and projectiles dissolve (bu
    `2.1 - 0.8*d + rand*0.6` s when within 13 u; life 20 s.
    Projectiles: emissive orange sphere, speed `6 + 2.5*d`, y = 1.1, life 5 s.
 
+> Note: the handoff writes the drone life as "vida 20 u"; the web reference (`index.html`) sets
+> `life: 20` and decrements it in scaled seconds like every other lifetime (shuriken 12, specter
+> 15, bullet 5), so this doc states 20 s — a flagged normalization, verified against
+> `~/Games/vibes/chrono-ninja/index.html` on 2026-12-15.
+
 ## Difficulty and spawns
 
 - `d = min(1, elapsed/100)`.

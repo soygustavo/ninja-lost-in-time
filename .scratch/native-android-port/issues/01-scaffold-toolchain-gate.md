@@ -34,11 +34,14 @@ finding's commands verbatim (`env -u ANDROID_HOME -u ANDROID_SDK_ROOT godot --he
   (= Godot's auto-generated debug keystore), zero permissions.
 - **`.scratch/` exclusion:** the engine's filesystem scan skips every dot-prefixed directory
   (source-verified in 4.7.2 `editor_file_system.cpp::_scan_new_dir`; the include/exclude-filter
-  walk skips them too), so no preset filter is needed or effective there. Verified on the built
-  APK: `unzip -l` shows no `.scratch` paths, no `export_presets.cfg`, no docs — only the project
-  binary, scene, icon, compiled scripts, engine caches.
+  walk skips them too), so no preset filter is needed or effective there. The spec's note that
+  "the execution project sets its own export filters" (findings, open items) is recorded in
+  `docs/04-android.md`: filters get set when the first throwaway script appears. Verified on the
+  built APK: `unzip -l` shows no `.scratch` paths, no `export_presets.cfg`, no docs — only the
+  project binary, scene, icon, engine caches.
 - **Device gate (ZY32CC37X9):** `install -r` Success (8.9 s); monkey launch; process alive;
-  screencap 1600×720 landscape with the scene visible (no Gametime dialog this launch);
+  screencap 1600×720 landscape with the scene visible; the Motorola Gametime onboarding dialog
+  from the expected-noise list did not appear this launch;
   package-filtered logcat clean: `Godot Engine v4.7.2.stable.official.ed1daf0bf`,
   `renderingDevice: opengl3` / `gl_compatibility`, native layer init completed,
   `OnGodotMainLoopStarted`, expected first-frame `Davey!` jank. Two additional platform entries

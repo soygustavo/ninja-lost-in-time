@@ -87,7 +87,13 @@ The Godot editor's filesystem scan **skips hidden entries and every dot-prefixed
 skips dot directories too). The gradle skeleton's `android/build/` carries its own `.gdignore`.
 Verified on the built APK with `unzip -l`: no `.scratch` paths, no `export_presets.cfg` (relevant
 once it will hold the release keystore password), no docs. What ships: the project binary, the
-scene, the icon, compiled scripts, engine caches.
+scene, the icon, engine caches (compiled scripts join once the project has any).
+
+The toolchain proof's finding warned that "the execution project sets its own export filters"
+(the proof packed everything, including throwaway helpers). The scaffold currently ships the
+preset defaults (`export_filter="all_resources"`, empty include/exclude) because there is nothing
+to filter yet — set `include_filter`/`exclude_filter` (comma-separated, case-insensitive globs;
+`*` crosses `/`) as soon as throwaway scripts or non-resource files first appear in the project.
 
 ## Icons and splash (polish, F6)
 

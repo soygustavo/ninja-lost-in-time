@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+; Throwaway scaffold scene (ticket 01): the label is diagnostic text proving the
+; machine→phone pipeline, not game content. In-game text is Spanish, copied 1:1
+; from the web version (docs/00-vision.md, decision 6); the arena replaces this
+; scene in ticket 03.
+
 [node name="Main" type="ColorRect"]
 anchors_preset = 15
 anchor_right = 1.0
