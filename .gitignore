@@ -1,0 +1,5 @@
+# Godot editor/import cache
+.godot/
+
+# Export build outputs (APK/AAB artifacts)
+build/
