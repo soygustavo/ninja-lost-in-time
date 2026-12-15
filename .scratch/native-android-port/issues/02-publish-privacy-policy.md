@@ -34,12 +34,13 @@ Console designated field (human step, together with the Data safety form — sti
   "Last updated: December 15, 2026" already equals the publication day (system date
   checked 2026-12-15), so the refresh was a no-op — the published date **is** the
   publication day.
-- **Verbatim verification:** a throwaway script (`/tmp/opencode/chrononinja-privacy/verify_policy.py`)
-  strips markdown/HTML formatting, normalizes whitespace, and diffs the page's visible
-  text against the draft's approved section; it passed against both the local file
-  (pre-push gate) and the live URL. The one mismatch it caught pre-push was an extraction
-  artifact (a space injected between `</code>` and the following period), fixed in the
-  checker, not the page.
+- **Verbatim verification:** a normalized-text-diff checker (markdown/HTML formatting
+  stripped, whitespace collapsed) compared the page's visible text against the draft's
+  approved section; it passed against both the local file (pre-push gate) and the live
+  URL. The checker was throwaway and deleted after the live check — the GitHub repo's
+  `index.html` is the only copy; no script ships with the site. The one mismatch it
+  caught pre-push was an extraction artifact (a space injected between `</code>` and
+  the following period), fixed in the checker, not the page.
 - **Live checks:** `curl -sI https://soygustavo.github.io/chrononinja-privacy/` →
   `HTTP/2 200`, `content-type: text/html; charset=utf-8` (not a PDF); plain
   `http://` → `301` to the HTTPS URL.
