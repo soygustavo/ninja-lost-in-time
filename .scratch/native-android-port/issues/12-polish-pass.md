@@ -4,9 +4,9 @@
 
 **Blocked by:** 11 — Touch controls.
 
-**Status:** blocked-on-user — every criterion below the HITL line is done; the light-theme question is asked in the 2026-12-16 report and its answer is still pending (see Resolution).
+**Status:** done
 
-- [ ] HITL: the user is asked light-theme (follow-the-system, ~#eceff4 background) vs dark-only BEFORE implementing it; the answer is recorded.
+- [x] HITL: the user is asked light-theme (follow-the-system, ~#eceff4 background) vs dark-only BEFORE implementing it; the answer is recorded.
 - [x] Fixed dark palette consistent everywhere: background #1a1b26, foreground #a9b1d6, accent #7aa2f7, muted #414868, red #f7768e, green #9ece6a, yellow #e0af68, blue #7aa2f7, magenta #ad8ee6, cyan #449dab, orange #eb927b.
 - [x] WorldEnvironment glow (threshold ~0.78, strength ~0.6): only emissives bloom.
 - [x] Player ground aura ring + following point light (intensity ~30 dark theme, ~8 if the light theme was chosen; range ~10, decay 2).
@@ -70,10 +70,11 @@ APK exported with the docs/04 command.
   template files) while all game resources ship. `export_filter` stays
   `all_resources`: the game ships all its resources; the explicit excludes are
   the "own filters" the ticket asks for.
-- **HITL (the one open line)** — asked in the 2026-12-16 report, verbatim:
-  "Ship dark-only, or add the light theme (follow-the-system, ~#eceff4
-  background) the web carries?" Answer: pending. Nothing light-theme was
-  implemented — dark-only is the shipped theme, and `scripts/palette.gd`'s
-  header records that a light variant would be a parallel set plus a theme
-  switch once the answer lands. Per the ticket's own rule the decision was
-  never made silently; the Status stays `blocked-on-user` until it is recorded.
+- **HITL (asked, answered)** — asked via the orchestrator on 2026-12-16,
+  verbatim: "Ship dark-only, or add the light theme (follow-the-system,
+  ~#eceff4 background) the web carries?" The user answered, verbatim:
+  "**Dark-only.**" No light theme will be added; the fixed dark palette ships
+  as-is. Nothing light-theme was ever implemented — dark-only was the shipped
+  theme from the first commit, and per the ticket's own rule the decision was
+  never made silently. `scripts/palette.gd`'s header and the glow comment in
+  `scenes/main.tscn` record the answer.
