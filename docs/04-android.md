@@ -177,3 +177,17 @@ The privacy policy is published **before** the listing: create the repo
 "last updated" date), and use its URL in the Play Console designated field (human step, together
 with the Data safety form). In-app element: a static Spanish "Privacidad" text line — **no web
 link inside the game**.
+
+## Store asset pack (ticket 15)
+
+The listing material for the human Play steps lives on disk in **`store-pack/`** at the repo root:
+flat 512×512 store icon (32-bit PNG with alpha), 1024×500 feature graphic (24-bit PNG, no alpha),
+per-era + game-over screenshots, and the Spanish title/short/full description drafts within
+Play's 30/80/4000 limits. `store-pack/README.md` holds the manifest (file → Play Console field),
+the verified specs, the screenshot provenance and resolution note, the alt texts, and the
+copy-paste drafts. The directory carries a `.gdignore`, so Godot never imports or exports the
+pack — repo material for the Console, never shipped inside the AAB. **Screenshot resolution:**
+720×1600 portrait is the proof phone's portrait render (ticket 19's verified captures, reused
+verbatim) — it meets Play's hard limits (every side 320–3840 px, ratio ≤ 2.3, ≤ 8 MB each) and
+sits below the 1080×1920 recommendation for promotional placement; nothing is upscaled. Account
+registration and listing entry remain human steps.
