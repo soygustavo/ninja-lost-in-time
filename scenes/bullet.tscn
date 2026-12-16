@@ -1,0 +1,29 @@
+[gd_scene load_steps=3 format=3]
+
+; The drone bullet (ticket 07), mirrored 1:1 from the web reference's
+; fireBullet(): a SphereGeometry(0.16, 10, 8) — radius 0.16, 10 width /
+; 8 height segments, the same mapping as the chaser's eyes (ticket 06) — in
+; the C.bullet material: orange #eb927b albedo + emissive orange at 1.8 (the
+; web states no roughness, so Godot's default stands). Colors are the fixed
+; dark palette in linear space (docs/01-rules.md, Colors).
+
+[ext_resource type="Script" path="res://scripts/bullet.gd" id="1_bullet"]
+
+[sub_resource type="StandardMaterial3D" id="MatBullet"]
+albedo_color = Color(0.8308, 0.2874, 0.1981, 1)
+emission_enabled = true
+emission = Color(0.8308, 0.2874, 0.1981, 1)
+emission_energy_multiplier = 1.8
+
+[sub_resource type="SphereMesh" id="MeshBullet"]
+radius = 0.16
+height = 0.32
+radial_segments = 10
+rings = 8
+
+[node name="Bullet" type="Node3D"]
+script = ExtResource("1_bullet")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("MeshBullet")
+material_override = SubResource("MatBullet")

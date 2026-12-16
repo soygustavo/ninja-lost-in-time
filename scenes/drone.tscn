@@ -1,0 +1,76 @@
+[gd_scene load_steps=7 format=3]
+
+; The drone rig (ticket 07), mirrored 1:1 from the web reference's
+; proto.drone(): an octahedron core (OctahedronGeometry(0.36)) in the C.drone
+; material plus a horizontal emissive ring (TorusGeometry(0.58, 0.05, 8, 28)
+; rotated π/2 about X) in C.droneRing. Godot has no octahedron primitive — the
+; web's OctahedronGeometry maps to two square pyramids (CylinderMesh with
+; radial_segments 4 and one radius 0) joined base-to-base: each pyramid is
+; 0.36 tall with its 0.36-circumradius square at y = 0, the top one's apex at
+; +0.36 and the bottom one's at −0.36 — the six vertices land exactly on the
+; web's (±0.36, 0, 0), (0, ±0.36, 0), (0, 0, ±0.36), and a 4-segment Godot
+; cylinder puts its square's corners on the ±x/±z axes too (probed), so no
+; extra rotation is needed. The core is a Node3D pivot because the web pulses
+; ONLY the core (`core.scale.setScalar(1 + sin(elapsed * 6 + phase) * 0.08)`)
+; — the ring never pulses. The ring torus maps inner/outer to 0.58 ∓/+ 0.05,
+; rings 28 (the web's tubularSegments) and ring_segments 8 (its
+; radialSegments) — the same mapping as the player's headband (ticket 03);
+; Godot's torus lies in XZ by default, so the web's `rotation.x = π/2` is
+; intentionally not ported. The core material is the web's C.drone: blue
+; #7aa2f7 mixed 15 % toward black in linear space (three.js color-managed lerp
+; — the same convention as the chaser's body), emissive cyan at 0.7,
+; roughness 0.4; the ring is C.droneRing: cyan albedo + emissive at 1.1 (the
+; web states no roughness, so Godot's default stands — the visor convention).
+; Colors are the fixed dark palette in linear space (docs/01-rules.md, Colors).
+
+[ext_resource type="Script" path="res://scripts/drone.gd" id="1_drone"]
+
+[sub_resource type="StandardMaterial3D" id="MatDrone"]
+albedo_color = Color(0.1654, 0.3071, 0.7906, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.0578, 0.3372, 0.4072, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="StandardMaterial3D" id="MatDroneRing"]
+albedo_color = Color(0.0578, 0.3372, 0.4072, 1)
+emission_enabled = true
+emission = Color(0.0578, 0.3372, 0.4072, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="CylinderMesh" id="MeshCoreTop"]
+top_radius = 0.0
+bottom_radius = 0.36
+height = 0.36
+radial_segments = 4
+
+[sub_resource type="CylinderMesh" id="MeshCoreBottom"]
+top_radius = 0.36
+bottom_radius = 0.0
+height = 0.36
+radial_segments = 4
+
+[sub_resource type="TorusMesh" id="MeshRing"]
+inner_radius = 0.53
+outer_radius = 0.63
+rings = 28
+ring_segments = 8
+
+[node name="Drone" type="Node3D"]
+script = ExtResource("1_drone")
+
+[node name="Core" type="Node3D" parent="."]
+
+[node name="CoreTop" type="MeshInstance3D" parent="Core"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("MeshCoreTop")
+material_override = SubResource("MatDrone")
+
+[node name="CoreBottom" type="MeshInstance3D" parent="Core"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("MeshCoreBottom")
+material_override = SubResource("MatDrone")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+mesh = SubResource("MeshRing")
+material_override = SubResource("MatDroneRing")

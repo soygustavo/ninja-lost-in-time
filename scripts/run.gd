@@ -52,13 +52,13 @@ const SLIP_RING_COUNT := 20 ## web: burst(player.position, PALETTE.accent, 20, 5
 const SLIP_RING_SPEED := 5.0 ## web: the 5 in that same burst() call.
 
 const ERA_SECONDS := 22.0 ## web: `ERA_SECONDS = 22` — each era lasts 22 s before the timeline shifts.
-## The era cycle (web: `ERAS`), in rotation order. Keyed entries like
-## arena.gd's RINGS — name and kind self-describing at every use site. The
-## cycle holds the eras implemented so far; ticket 07 appends AÑO 3026
-## (drones + bullets) to complete it.
+## The era cycle (web: `ERAS`), in rotation order — complete since ticket 07:
+## ÉPOCA FEUDAL → EDÔ SOMBRÍO → AÑO 3026 → back to ÉPOCA FEUDAL. Keyed entries
+## like arena.gd's RINGS — name and kind self-describing at every use site.
 const ERAS := [
 	{"name": "ÉPOCA FEUDAL", "kind": &"shuriken"},
 	{"name": "EDÔ SOMBRÍO", "kind": &"chaser"},
+	{"name": "AÑO 3026", "kind": &"drone"},
 ]
 
 const BURST_SCENE := preload("res://scenes/burst.tscn")
