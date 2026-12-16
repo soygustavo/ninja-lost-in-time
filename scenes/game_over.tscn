@@ -1,0 +1,85 @@
+[gd_scene load_steps=3 format=3]
+
+; Minimal game over screen (ticket 04): dim overlay + centered panel with
+; "EL TIEMPO TE ATRAPÓ", the survival time and the web's retry line. Panel
+; and colors follow the web .screen styles (overlay = background at 45%,
+; panel = background at 88% with a 14% foreground border, radius 14, padding
+; 28/44; title accent 64px, text foreground 18px — UI colors are sRGB
+; literals, hex in comments). The full screen suite lands in ticket 09.
+; Every node is mouse_filter IGNORE so clicks fall through to the screen's
+; _unhandled_input (retry on click anywhere, like the web).
+
+[ext_resource type="Script" path="res://scripts/game_over.gd" id="1_over"]
+
+[sub_resource type="StyleBoxFlat" id="PanelBg"]
+content_margin_left = 44.0
+content_margin_top = 28.0
+content_margin_right = 44.0
+content_margin_bottom = 28.0
+bg_color = Color(0.102, 0.106, 0.149, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="GameOver" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_over")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.102, 0.106, 0.149, 0.45)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PanelBg")
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 64
+text = "EL TIEMPO TE ATRAPÓ"
+horizontal_alignment = 1
+
+[node name="Detail" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "Pulsa Espacio para volver a intentarlo"
+horizontal_alignment = 1

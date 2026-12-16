@@ -1,11 +1,14 @@
 extends Node3D
-## Ninja del Tiempo — articulated player rig + movement (ticket 03).
+## Ninja del Tiempo — articulated player rig + movement (ticket 03), invulnerability
+## blink + run reset (ticket 04).
 ##
 ## Rules copied 1:1 from the web reference (`~/Games/vibes/chrono-ninja/index.html`)
 ## and handoff §1 (Jugador): analog 8.5 u/s movement on real delta, clamped to the
 ## arena (half-width minus 0.6), orientation toward the movement direction with a
 ## damped wrap-around angle, run bob / opposite-phase limbs / speed-fluttering
-## headband ribbons.
+## headband ribbons. Movement only runs while the run state is PLAYING (the web
+## gates `update()` the same way); while `Run.invincible` the ninja blinks in
+## ~16 Hz ticks (web: `Math.floor(animTime * 16) % 2`).
 ##
 ## Input seam: the keyboard (WASD + arrows, via the `move_*` input actions) drives
 ## the ninja for development; the floating joystick of ticket 11 plugs into
@@ -17,6 +20,7 @@ const EDGE_MARGIN := 0.6 ## Movement clamp: ±(ARENA_HALF − EDGE_MARGIN).
 const TURN_LAMBDA := 14.0 ## Orientation damping rate (web: `dampAngle(..., 14, dt)`).
 const SPEED_NORM_LAMBDA := 8.0 ## Run-animation speed damping (web: `damp(..., 8, dt)`).
 const BOB_DAMP_LAMBDA := 10.0 ## Bob settle rate when idle (web: `damp(..., 10, dt)`).
+const BLINK_HZ := 16.0 ## Invulnerability blink rate (web: `Math.floor(animTime * 16) % 2`).
 
 @onready var _leg_l: Node3D = $LegL
 @onready var _leg_r: Node3D = $LegR
@@ -30,7 +34,14 @@ var _speed_norm := 0.0
 var _target_speed_norm := 0.0
 
 
+func _ready() -> void:
+	add_to_group(&"player")
+	Run.run_started.connect(_on_run_started)
+
+
 func _physics_process(delta: float) -> void:
+	if Run.state != Run.State.PLAYING:
+		return
 	_move(_input_vector(), delta)
 
 
@@ -77,6 +88,22 @@ func _animate(delta: float) -> void:
 	_leg_r.rotation.x = -run * 0.7
 	_arm_l.rotation.x = -run * 0.55
 	_arm_r.rotation.x = run * 0.55
+	# Blink while invincible (web: `player.visible = invincible > 0 &&
+	# state === 'playing' ? Math.floor(animTime * 16) % 2 === 0 : true`).
+	if Run.invincible > 0.0 and Run.state == Run.State.PLAYING:
+		visible = int(_anim_time * BLINK_HZ) % 2 == 0
+	else:
+		visible = true
+
+
+## A fresh run (web: `reset()`): the ninja returns to the arena center, facing
+## the default way, fully visible.
+func _on_run_started() -> void:
+	position = Vector3.ZERO
+	rotation = Vector3.ZERO
+	visible = true
+	_speed_norm = 0.0
+	_target_speed_norm = 0.0
 
 
 ## Exponential damping toward `to` (port of three.js `MathUtils.damp`).

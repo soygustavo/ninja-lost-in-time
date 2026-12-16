@@ -1,0 +1,49 @@
+[gd_scene load_steps=6 format=3]
+
+; The shuriken (ticket 04), mirrored 1:1 from the web reference's
+; proto.shuriken(): two crossed steel blades (BoxGeometry(1.05, 0.05, 0.2),
+; the second rotated 90° about Y) around an emissive accent hub (cylinder
+; r 0.14, h 0.1, 10 radial segments), root scaled 1.15 (web:
+; m.scale.setScalar(1.15)). The steel and accent materials are the same
+; linear-space literals as the player's (hand-copied per the ticket-03 note;
+; ticket 12 hoists them into shared resources).
+
+[ext_resource type="Script" path="res://scripts/shuriken.gd" id="1_shuriken"]
+
+[sub_resource type="StandardMaterial3D" id="MatSteel"]
+albedo_color = Color(0.6381, 0.6638, 0.8035, 1)
+metallic = 0.55
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="MatHub"]
+albedo_color = Color(0.1946, 0.3613, 0.9301, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.1946, 0.3613, 0.9301, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="BoxMesh" id="MeshBlade"]
+size = Vector3(1.05, 0.05, 0.2)
+
+[sub_resource type="CylinderMesh" id="MeshHub"]
+top_radius = 0.14
+bottom_radius = 0.14
+height = 0.1
+radial_segments = 10
+
+[node name="Shuriken" type="Node3D"]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, 0, 0)
+script = ExtResource("1_shuriken")
+
+[node name="BladeA" type="MeshInstance3D" parent="."]
+mesh = SubResource("MeshBlade")
+material_override = SubResource("MatSteel")
+
+[node name="BladeB" type="MeshInstance3D" parent="."]
+rotation_degrees = Vector3(0, 90, 0)
+mesh = SubResource("MeshBlade")
+material_override = SubResource("MatSteel")
+
+[node name="Hub" type="MeshInstance3D" parent="."]
+mesh = SubResource("MeshHub")
+material_override = SubResource("MatHub")

@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+; One-shot particle burst (ticket 04) — configured per call by scripts/burst.gd
+; (color, count, speed); frees itself when the burst is over.
+
+[ext_resource type="Script" path="res://scripts/burst.gd" id="1_burst"]
+
+[node name="Burst" type="GPUParticles3D"]
+emitting = false
+visibility_aabb = AABB(-8, -2, -8, 16, 10, 16)
+script = ExtResource("1_burst")
