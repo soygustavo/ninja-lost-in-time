@@ -11,6 +11,11 @@ extends Control
 ## `draw()` does (the score ticks every real frame), each write guarded so an
 ## unchanged value never churns the Label.
 ##
+## Ticket 11 adds the run's one control: the on-screen pause button top-right
+## (48 px at a 16 px inset), visible only while PLAYING. Its STOP mouse_filter
+## consumes its own touch, so the pause tap never falls through to the world as
+## a slip (handoff §2); the Best line shifts left to keep clear of it.
+##
 ## Deliberate gaps, all flagged for later tickets: the web's glow (rhombs'
 ## 10 px box-shadow, the ready/active fill's 12 px glow) is bloom territory
 ## (ticket 12); letter-spacing (era tag 3 px, meter 2 px) has no Label
@@ -29,6 +34,7 @@ const BAR_WIDTH := 230.0 ## web `#slip-wrap { width: 230px; }`.
 @onready var _slip_label: Label = $Slip/SlipLabel
 @onready var _slip_fill: Panel = $Slip/SlipBar/SlipFill
 @onready var _fill_style: StyleBoxFlat = _slip_fill.get_theme_stylebox("panel")
+@onready var _pause_button: Button = $PauseButton
 
 var _diamonds: Array[Node2D] = []
 var _rings: Array[Node2D] = []
@@ -41,6 +47,7 @@ func _ready() -> void:
 		_rings.append(life.get_node("Ring") as Node2D)
 	_refresh_lives(Run.lives)
 	_refresh_text()
+	_pause_button.pressed.connect(_on_pause_pressed)
 
 
 func _process(_delta: float) -> void:
@@ -59,6 +66,9 @@ func _refresh_text() -> void:
 	# Era tag (web: `updateEraTag()` on reset/nextEra — read every frame so the
 	# retry/exit resets need no second listener).
 	_set_text(_era_tag, Run.era_name())
+	# The pause button lives only while the run runs (ticket 11): off-play the
+	# screens' own buttons take over, and a stray tap must never pause blindly.
+	_pause_button.visible = Run.state == Run.State.PLAYING
 	_refresh_slip_meter()
 
 
@@ -99,6 +109,12 @@ func _refresh_slip_meter() -> void:
 
 func _on_lives_changed(lives: int) -> void:
 	_refresh_lives(lives)
+
+
+## The pause button's tap (ticket 11) — the button's STOP filter consumed the
+## touch, so no slip rides it (handoff §2: UI buttons never trigger slip).
+func _on_pause_pressed() -> void:
+	Run.pause()
 
 
 func _set_text(label: Label, text: String) -> void:

@@ -60,6 +60,11 @@ const SLIP_RING_SPEED := 5.0 ## web: the 5 in that same burst() call.
 
 const ERA_SECONDS := 22.0 ## web: `ERA_SECONDS = 22` — each era lasts 22 s before the timeline shifts.
 
+## The Android back button's double delivery (Godot #123454): one press can
+## arrive as two `NOTIFICATION_WM_GO_BACK_REQUEST` ~1 ms apart on 3-button nav,
+## so the handler debounces within this window (ticket 11).
+const GO_BACK_DEBOUNCE_MSEC := 250
+
 ## Scoring (ticket 08), copied 1:1 from the web reference (`update()`'s score
 ## line and `updateShards()`'s pickup branch): survival pays SCORE_PER_SECOND
 ## per real second; a pickup pays FRAGMENT_POINTS + STREAK_BONUS_PER·min(streak,
@@ -138,6 +143,8 @@ var run_seed := -1
 var rng := RandomNumberGenerator.new()
 
 var _player: Node3D
+## Time of the last handled back request — the #123454 debounce's memory (ticket 11).
+var _last_go_back_msec := -10000
 
 
 func _ready() -> void:
@@ -147,6 +154,13 @@ func _ready() -> void:
 	else:
 		rng.randomize()
 	_load_record()
+	if OS.get_name() == "Android":
+		# The play area owns the screen (ticket 11): fullscreen on Android is
+		# immersive — the system bars hide (4.7.2 display_server_android.cpp:
+		# WINDOW_MODE_FULLSCREEN → enable_immersive_mode, transient on swipe),
+		# so no system gesture eats a play-area touch. Home always leaves and a
+		# swipe still reveals the bars — the OS's contract, not ours.
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 func _process(delta: float) -> void:
@@ -289,10 +303,56 @@ func _toggle_pause() -> void:
 		return
 	match state:
 		State.PLAYING:
-			state = State.PAUSED
-			state_changed.emit(state)
+			pause()
 		State.PAUSED:
 			resume()
+
+
+## Opens the pause (PLAYING → PAUSED) — the ticket-11 touch layer's two doors:
+## the HUD's on-screen pause button and the Android back button ride this;
+## Esc/P arrives through `_toggle_pause()`. Guarded twice over: a modal screen
+## (help) stands it down — the run stays frozen while help swallows keys — and
+## nothing happens off PLAYING (the web's pause key toggles in those two states
+## only either).
+func pause() -> void:
+	if ui_is_modal():
+		return
+	if state != State.PLAYING:
+		return
+	state = State.PAUSED
+	state_changed.emit(state)
+
+
+## The Android back button (ticket 11). The platform propagates
+## `NOTIFICATION_WM_GO_BACK_REQUEST` down the whole tree (4.7.2 window.cpp:
+## WINDOW_EVENT_GO_BACK_REQUEST → `_propagate_window_notification`), and with
+## `quit_on_go_back` off (the project setting) the default quit never fires —
+## so back never exits a run directly (handoff §2). The #123454 twin is
+## debounced away (GO_BACK_DEBOUNCE_MSEC). PLAYING → pause, PAUSED → resume,
+## OVER → the title (the run slate wipes, like the pause screen's salir),
+## TITLE → quit — the last one the Android convention: there is nothing left
+## to go back to.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_on_go_back()
+
+
+func _on_go_back() -> void:
+	if ui_is_modal():
+		return # help swallows state moves while it is open; a key closes it.
+	var now := Time.get_ticks_msec()
+	if now - _last_go_back_msec < GO_BACK_DEBOUNCE_MSEC:
+		return
+	_last_go_back_msec = now
+	match state:
+		State.PLAYING:
+			pause()
+		State.PAUSED:
+			resume()
+		State.OVER:
+			exit_to_title()
+		State.TITLE:
+			get_tree().quit()
 
 
 ## Resumes a paused run (the pause screen's CONTINUAR button; the Esc/P path

@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 ; HUD (ticket 09), mirrored from the web reference's `#hud` + `#slip-wrap`
 ; (index.html lines 11, 21–30, 42–43): top row inset 16/20 px (web `inset:
@@ -13,9 +13,13 @@
 ; The web's glow (rhombs' 10 px shadow, fill's 12 px glow) is bloom — ticket
 ; 12; letter-spacing has no Label equivalent (era_banner.tscn's note).
 ; Every node is mouse_filter IGNORE (like the web's pointer-events: none) so
-; ticket 11's tap-anywhere falls through to the world. Joins `main.tscn`
-; BEFORE EraBanner/SlipOverlay — docs/03's paint order: hud < era-banner <
-; slipfx < screens.
+; ticket 11's tap-anywhere falls through to the world — the one exception is
+; the ticket-11 pause button (top-right, 48 px at a 16 px inset), a STOP
+; control that consumes its own touch: a tap on it pauses and never slips
+; (handoff §2). It wears the pause screen's button palette, draws its two bars
+; as ColorRects (no glyph dependency), and hides off PLAYING (hud.gd). Joins
+; `main.tscn` BEFORE EraBanner/SlipOverlay — docs/03's paint order: hud <
+; era-banner < slipfx < screens.
 
 [ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
 
@@ -32,6 +36,42 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="BtnNormal"]
+bg_color = Color(0.169, 0.177, 0.232, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="BtnHover"]
+bg_color = Color(0.203, 0.212, 0.273, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="BtnPressed"]
+bg_color = Color(0.237, 0.247, 0.315, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="Hud" type="Control"]
 anchors_preset = 15
@@ -132,7 +172,7 @@ anchor_right = 1.0
 anchor_bottom = 0.0
 offset_left = -400.0
 offset_top = 16.0
-offset_right = -20.0
+offset_right = -72.0
 offset_bottom = 45.0
 grow_horizontal = 0
 mouse_filter = 2
@@ -140,6 +180,38 @@ theme_override_colors/font_color = Color(0.412, 0.431, 0.529, 1)
 theme_override_font_sizes/font_size = 20
 text = "MEJOR —"
 horizontal_alignment = 2
+
+[node name="PauseButton" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -64.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 64.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_styles/normal = SubResource("BtnNormal")
+theme_override_styles/hover = SubResource("BtnHover")
+theme_override_styles/pressed = SubResource("BtnPressed")
+
+[node name="BarL" type="ColorRect" parent="PauseButton"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 20.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.663, 0.694, 0.839, 1)
+
+[node name="BarR" type="ColorRect" parent="PauseButton"]
+offset_left = 28.0
+offset_top = 16.0
+offset_right = 32.0
+offset_bottom = 32.0
+mouse_filter = 2
+color = Color(0.663, 0.694, 0.839, 1)
 
 [node name="Slip" type="VBoxContainer" parent="."]
 layout_mode = 1

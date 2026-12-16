@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 ; Main scene: fixed dark arena + articulated ninja + fixed tilted camera,
 ; keyboard-driven for development (ticket 03), plus the threat loop (ticket
@@ -17,6 +17,10 @@
 ; screen up at a time; help.gd enforces that by hiding its siblings while the
 ; overlay is open. The run state machine (run.gd) starts at TITLE, so boot
 ; shows the title screen over the fresh world + the always-on HUD.
+; Ticket 11 inserts the joystick visual (Joystick) between SlipOverlay and
+; GameOver: the stick paints over the vignette — crisp during a slip — and
+; under the screens, which are hidden while playing anyway. It is pure
+; feedback (mouse_filter IGNORE, state re-read from the Touch autoload).
 ; WorldEnvironment carries the fixed dark palette (background #1a1b26) and the
 ; web dark theme's ambient: HemisphereLight(white, background, 0.9) — the 0.7
 ; value on the web is the LIGHT theme, which is not decided yet (ticket 12).
@@ -37,6 +41,7 @@
 [ext_resource type="PackedScene" path="res://scenes/title.tscn" id="9_title"]
 [ext_resource type="PackedScene" path="res://scenes/pause.tscn" id="10_pause"]
 [ext_resource type="PackedScene" path="res://scenes/help.tscn" id="11_help"]
+[ext_resource type="Script" path="res://scripts/joystick.gd" id="12_joystick"]
 
 [sub_resource type="Environment" id="EnvMain"]
 background_mode = 1
@@ -74,6 +79,15 @@ script = ExtResource("4_spawner")
 [node name="EraBanner" parent="." instance=ExtResource("7_banner")]
 
 [node name="SlipOverlay" parent="." instance=ExtResource("6_slip")]
+
+[node name="Joystick" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_joystick")
 
 [node name="GameOver" parent="." instance=ExtResource("5_gameover")]
 

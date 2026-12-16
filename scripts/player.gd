@@ -10,9 +10,10 @@ extends Node3D
 ## gates `update()` the same way); while `Run.invincible` the ninja blinks in
 ## ~16 Hz ticks (web: `Math.floor(animTime * 16) % 2`).
 ##
-## Input seam: the keyboard (WASD + arrows, via the `move_*` input actions) drives
-## the ninja for development; the floating joystick of ticket 11 plugs into
-## `_input_vector()` — same axes, analog 0..1 magnitude.
+## Input (ticket 11): the floating joystick leads — the Touch autoload's
+## anchored stick hands an analog 0..1 vector through `_input_vector()` —
+## with the keyboard (WASD + arrows, via the `move_*` input actions) behind
+## it for development; same axes, analog magnitude either way.
 
 const SPEED := 8.5 ## Movement speed at full input, u/s (handoff §1).
 const ARENA_HALF := 9.0 ## Arena half-width (`ARENA` in the web reference).
@@ -49,10 +50,14 @@ func _process(delta: float) -> void:
 	_animate(delta)
 
 
-## Movement input: x → world X (right positive), y → world Z (down/toward the
-## camera positive). Keyboard gives 0 or 1 (diagonals normalized, like the web
-## reference); the ticket-11 joystick will give an analog 0..1 magnitude.
+## Movement input: the anchored joystick first (ticket 11) — an analog 0..1
+## vector, magnitude counting, zero when no stick is anchored — then the
+## keyboard (x → world X right positive, y → world Z down/toward the camera
+## positive; diagonals normalized, like the web reference).
 func _input_vector() -> Vector2:
+	var stick := Touch.move_vector()
+	if stick != Vector2.ZERO:
+		return stick
 	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 
 

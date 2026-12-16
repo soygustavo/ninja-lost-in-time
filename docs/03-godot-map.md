@@ -68,4 +68,21 @@
   localStorage entry.
 - **Bloom**: `WorldEnvironment` with glow tuned (high threshold ~0.78, strength ~0.6) so only
   emissives bloom.
+- **Touch controls** (`touch.gd` autoload + `joystick.gd` visual, ticket 11): the phone input
+  layer of [02-controls.md](02-controls.md) — a floating joystick (a touch that moves more than
+  24 px anchors the stick at the thumb's landing point; analog 0..1 vector = dist/64 clamped,
+  zero on release) and a tap-anywhere time slip (<200 ms, never past the anchor threshold), each
+  touch tracked by its own index so one finger steers while another taps; tracking lives only
+  while PLAYING and `state_changed` wipes the slate. The run-starting finger is slip-immune: the
+  engine delivers the emulated mouse that started the run **before** the raw touch that spawned
+  it (4.7.2 input.cpp `_parse_input_event_impl`), so that finger's raw down lands after
+  `start_run()` — it may steer, but its release is never a slip. `player.gd` reads
+  `Touch.move_vector()` ahead of the keyboard. The joystick visual re-reads the autoload every
+  frame and joins `main.tscn` between SlipOverlay and the screens (`mouse_filter IGNORE`); the
+  HUD's pause button (top-right, STOP) consumes its own touch. The Android back button arrives
+  as `NOTIFICATION_WM_GO_BACK_REQUEST` (propagated to every node; `quit_on_go_back` off) and
+  opens pause, never exiting a run. Android fullscreen (`window_set_mode`) is the immersive
+  "no system gestures in the play area" contract. `window/stretch` canvas_items + expand keeps
+  the thresholds and the UI scaled on high-DPI phones — input coords arrive in stretched
+  viewport space (viewport.cpp `_make_input_local`).
 - **RNG**: every spawn uses the run's RNG (determinism for seeded tests).
