@@ -19,8 +19,11 @@
 ; shows the title screen over the fresh world + the always-on HUD.
 ; Ticket 11 inserts the joystick visual (Joystick) between SlipOverlay and
 ; GameOver: the stick paints over the vignette — crisp during a slip — and
-; under the screens, which are hidden while playing anyway. It is pure
-; feedback (mouse_filter IGNORE, state re-read from the Touch autoload).
+; under the screens, which are hidden while playing anyway. Above the Hud,
+; too — a stick anchored near the pause button paints its ring over it,
+; transiently; the button keeps its touch either way, since the Joystick
+; IGNOREs every pointer event. Pure feedback (mouse_filter IGNORE, state
+; re-read from the Touch autoload).
 ; WorldEnvironment carries the fixed dark palette (background #1a1b26) and the
 ; web dark theme's ambient: HemisphereLight(white, background, 0.9) — the 0.7
 ; value on the web is the LIGHT theme, which is not decided yet (ticket 12).
