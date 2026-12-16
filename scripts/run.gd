@@ -9,14 +9,18 @@ extends Node
 ## (ticket 06) will join here as stable anchors.
 ##
 ## Seed: `--seed=N` on the command line makes a run reproducible (web:
-## `#seed=N`). Godot 4 only exposes user args, so the flag goes after `--`:
-## `godot --path . -- --seed=7`. Without a seed the run randomizes, like the
-## web's `Date.now()` default. The RNG stream is NOT re-seeded between
-## retries — the web's `reset()` never re-seeds either, so a seeded session
-## replays its spawn sequence on retry.
+## `#seed=N`). Godot splits the command line into engine args (before `--`)
+## and user args (after `--`) and reads the seed from both, so
+## `godot --path . --seed=7` and `godot --path . -- --seed=7` both work. The
+## seed is masked to uint32 (web parity: `Number(...) >>> 0`), so a negative
+## wraps to a valid seed and junk parses to 0. Without a seed the run
+## randomizes, like the web's `Date.now()` default. The RNG stream is NOT
+## re-seeded between retries — the web's `reset()` never re-seeds either — so a
+## seeded session's spawn sequence continues across retries (a retry does not
+## replay run one).
 
-signal state_changed(state: State)
-signal lives_changed(lives: int)
+signal state_changed(state: State) ## No listener yet — the HUD/pause screens (ticket 09) watch it.
+signal lives_changed(lives: int) ## No listener yet — the HUD life rhombs (ticket 09) watch it.
 signal run_started()
 signal game_over(survived_seconds: float)
 
@@ -27,7 +31,7 @@ const INVINCIBLE_SECONDS := 1.6 ## web: `invincible = 1.6` (blinking ticks in pl
 const HIT_SHAKE := 0.5 ## web: `shake = 0.5` on a hit.
 const RED := Color(0.9301, 0.1812, 0.2705) ## #f7768e in linear space (docs/01-rules.md palette).
 const HIT_BURST_COUNT := 22 ## web: burst(player.position, PALETTE.red, 22, 5.5).
-const HIT_BURST_SPEED := 5.5
+const HIT_BURST_SPEED := 5.5 ## web: the 5.5 in that same burst() call.
 
 const BURST_SCENE := preload("res://scenes/burst.tscn")
 
@@ -91,14 +95,22 @@ func hurt() -> void:
 	get_tree().call_group(&"camera", &"shake", HIT_SHAKE)
 	var player := player_node()
 	if player != null:
-		var burst := BURST_SCENE.instantiate() as GPUParticles3D
-		get_tree().current_scene.add_child(burst)
-		burst.fire(player.global_position, RED, HIT_BURST_COUNT, HIT_BURST_SPEED)
+		spawn_burst(get_tree().current_scene, player.global_position, RED, HIT_BURST_COUNT, HIT_BURST_SPEED)
 	lives_changed.emit(lives)
 	if lives <= 0:
 		state = State.OVER
 		state_changed.emit(state)
 		game_over.emit(elapsed)
+
+
+## Instantiates a one-shot particle burst under `parent`, fires it and returns
+## it; `fire()` self-frees the node once the burst is over. The single home for
+## the instantiate → add_child → fire shape (hit burst, spawn and despawn poofs).
+func spawn_burst(parent: Node, at: Vector3, color: Color, count: int, speed: float) -> GPUParticles3D:
+	var burst := BURST_SCENE.instantiate() as GPUParticles3D
+	parent.add_child(burst)
+	burst.fire(at, color, count, speed)
+	return burst
 
 
 ## (Re)starts a run — the game-over retry, and the anchor ticket 09's title
@@ -116,11 +128,15 @@ func start_run() -> void:
 	lives_changed.emit(lives)
 
 
-## `--seed=N` from the user args (everything after `--`); −1 when absent. A
-## non-numeric N parses to 0 — the same value the web's `Number(...) >>> 0`
-## produces for junk seeds.
+## `--seed=N`, read from the user args (after `--`) first and then the engine
+## args (before `--`), so both invocation forms work; −1 when absent. The seed
+## is masked to uint32 — the web's `Number(...) >>> 0` — so a negative wraps to
+## a valid seed and a non-numeric N parses to 0, matching the web for junk.
 func _parse_seed() -> int:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--seed="):
-			return int(arg.trim_prefix("--seed="))
+			return int(arg.trim_prefix("--seed=")) & 0xFFFFFFFF
+	for arg in OS.get_cmdline_args():
+		if arg.begins_with("--seed="):
+			return int(arg.trim_prefix("--seed=")) & 0xFFFFFFFF
 	return -1

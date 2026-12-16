@@ -16,18 +16,17 @@ extends Node3D
 ## kind from the run's era in `_spawn()`.
 
 const SHURIKEN_SCENE := preload("res://scenes/shuriken.tscn")
-const BURST_SCENE := preload("res://scenes/burst.tscn")
 
 const GRACE_SECONDS := 2.2 ## web: `reset()` sets `spawnTimer = 2.2`.
 const ENEMY_CAP := 14 ## web: `if (enemies.length < 14) spawnEnemy()`.
-const ARENA_HALF := 9.0
+const ARENA_HALF := 9.0 ## Arena half-width (`ARENA` in the web reference).
 const EDGE_RADIUS := ARENA_HALF + 1.5 ## web: `edgePoint()` spawns on the r = ARENA + 1.5 ring.
 const SHURIKEN_Y := 0.9 ## web: shuriken flight altitude.
 const POOF_COLOR := Color(0.3967, 0.4397, 0.6724) ## foreground #a9b1d6, linear (eraColor of a shuriken).
 const SPAWN_POOF_COUNT := 8 ## web: `burst(..., 8, 3)` on spawn.
-const SPAWN_POOF_SPEED := 3.0
+const SPAWN_POOF_SPEED := 3.0 ## web: the 3 in that same burst() call.
 
-var spawn_timer := GRACE_SECONDS
+var _spawn_timer := GRACE_SECONDS
 var _enemies: Array[Node3D] = []
 
 
@@ -38,10 +37,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if Run.state != Run.State.PLAYING:
 		return
-	spawn_timer -= delta * Run.world_scale
-	if spawn_timer > 0.0:
+	_spawn_timer -= delta * Run.world_scale
+	if _spawn_timer > 0.0:
 		return
-	spawn_timer = lerpf(1.5, 0.55, Run.difficulty())
+	_spawn_timer = lerpf(1.5, 0.55, Run.difficulty())
 	if _enemies.size() < ENEMY_CAP:
 		_spawn()
 
@@ -57,7 +56,7 @@ func _spawn() -> void:
 	# same frame, before any physics tick sees the enemy.
 	shuriken.global_position = Vector3(origin.x, SHURIKEN_Y, origin.z)
 	shuriken.velocity = _aim_at_player(origin)
-	_pop(shuriken.global_position)
+	_spawn_poof(shuriken.global_position)
 
 
 ## web: `edgePoint()` — a random side, a random point along it (±(ARENA − 1)),
@@ -103,10 +102,8 @@ func _on_run_started() -> void:
 	for enemy in _enemies:
 		enemy.queue_free()
 	_enemies.clear()
-	spawn_timer = GRACE_SECONDS
+	_spawn_timer = GRACE_SECONDS
 
 
-func _pop(at: Vector3) -> void:
-	var burst := BURST_SCENE.instantiate() as GPUParticles3D
-	add_child(burst)
-	burst.fire(at, POOF_COLOR, SPAWN_POOF_COUNT, SPAWN_POOF_SPEED)
+func _spawn_poof(at: Vector3) -> void:
+	Run.spawn_burst(self, at, POOF_COLOR, SPAWN_POOF_COUNT, SPAWN_POOF_SPEED)

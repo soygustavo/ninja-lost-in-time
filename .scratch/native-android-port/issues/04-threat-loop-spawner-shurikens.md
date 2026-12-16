@@ -34,20 +34,24 @@ passing (ticket-03 precedent).
   and the seeded `rng`. `hurt()` ports the web `hurt()` exactly: −1 life, 1.6 s invulnerability,
   camera shake 0.5 via the `camera` group, red burst at the ninja, `game_over(survived)` at 0
   lives; the invuln guard makes overlapping shurikens harmless. `start_run()` is the retry anchor
-  (ticket 09's title screen will call it too). **Seed:** `--seed=N` must follow `--`
-  (`godot --path . -- --seed=7`) because Godot 4 only exposes user args (`OS.get_cmdline_user_args`);
-  a non-numeric N parses to 0, matching the web's `Number(...) >>> 0`. The RNG stream is **not**
-  re-seeded between retries (web parity: `reset()` never re-seeds), so a seeded session replays its
-  spawn sequence on retry.
+  (ticket 09's title screen will call it too). **Seed:** `--seed=N` is read from both command-line
+  channels — engine args (before `--`) and user args (after `--`) — so `godot --path . --seed=7`
+  and `godot --path . -- --seed=7` both work; the seed is masked to uint32 (web parity
+  `Number(...) >>> 0`), so a negative wraps to a valid seed and junk parses to 0. The RNG stream is
+  **not** re-seeded between retries (web parity: `reset()` never re-seeds), so a seeded session's
+  spawn sequence *continues* across retries — a retry draws from the continuing stream, it does not
+  replay run one.
 - **Spawner:** difficulty `d = min(1, elapsed/100)`; interval `lerp(1.5, 0.55, d)`; 2.2 s opening
   grace; cap 14 (the interval resets whether or not the cap blocked); despawn beyond ±(ARENA+4).
   `edgePoint()` draws side-then-t in that RNG order; `_aim_at_player()` draws the spread **after**
   the edge draws to keep the stream order, so `--seed=N` reproduces a run exactly (verified).
 - **Shuriken:** straight flight at constant velocity toward the spawn-time player position (xz),
   y = 0.9, 16 rad/s spin about Y, 12 s life; contact is an xz-only squared distance < 0.8 that
-  destroys it and calls `Run.hurt()`. **Deviation from docs/03-godot-map.md:** contact is a manual
-  xz distance check on a plain `Node3D`, **not** an `Area3D` — this matches the web's
-  `dx*dx + dz*dz < 0.8` exactly and avoids Area3D monitoring overhead for a check this simple.
+  destroys it and calls `Run.hurt()`. Contact is a manual xz distance check on a plain `Node3D`,
+  **not** an `Area3D` — it matches the web's `dx*dx + dz*dz < 0.8` exactly and avoids Area3D
+  monitoring overhead for a check this simple. `docs/03-godot-map.md` was amended (code-review fix)
+  to codify this enemy pattern — Node3D + manual xz check per docs/01's collision table — so
+  tickets 06/07 build chaser/drone/bullet on the pattern that actually works.
 - **Blink / shake / burst:** while `Run.invincible` the ninja blinks in ~16 Hz ticks (web:
   `Math.floor(animTime * 16) % 2`); the camera shake is a decaying unseeded jitter on the fitted
   position (the web jitters with unseeded `Math.random()`, so it never touches the run RNG); the
@@ -55,6 +59,10 @@ passing (ticket-03 precedent).
 - **Burst particle system:** one `GPUParticles3D` per event (the web shares one 300-point pool;
   ticket 12 can pool if profiling asks), gravity −6, friction-mode damping 1.5, lifetime
   0.65 ± randomness, unshaded 0.16-unit points (the web `PointsMaterial` size) at 0.95 opacity.
+  Stream note: the web's CPU pool spends seeded `random()` draws per particle, so its stream
+  advances between spawns; these GPU bursts never touch `Run.rng`, so the port's stream advances
+  only on spawn draws — same-seed runs stay internally reproducible but diverge from the web's
+  spawn positions after the first burst.
 - **Game-over screen:** dim overlay + centered panel, "EL TIEMPO TE ATRAPÓ" (accent),
   `Sobreviviste N segundos` (the fragment half of the web string arrives with ticket 08), and the
   web's retry line; Espacio/Enter (`ui_accept`) or a click anywhere restarts via `Run.start_run()`.
@@ -80,3 +88,8 @@ passing (ticket-03 precedent).
   a full dodge-or-die loop to game over) — all passing, then deleted. Windowed screenshots
   confirmed the render path: shuriken blades, spawn poofs, the red hit burst, the blink (ninja
   hidden on odd ticks), the camera shake, and the game-over screen with its exact strings.
+- **Code-review pass:** the two-axis review (standards + spec) found no missing requirements and no
+  scope creep; its fixes — the both-forms/uint32 seed parse above, amending docs/03's enemy pattern
+  to the Node3D + manual-xz contact, a shared `Run.spawn_burst()` helper replacing the three
+  instantiate→add_child→fire copies, and `## web:` provenance on the remaining constants — landed
+  in a follow-up commit.

@@ -14,18 +14,17 @@ extends Node3D
 ## the contact check. The spawner connects `despawned` to drop the enemy from
 ## its count, and this node frees itself.
 
-const ARENA_HALF := 9.0
+const ARENA_HALF := 9.0 ## Arena half-width (`ARENA` in the web reference).
 const DESPAWN_LIMIT := ARENA_HALF + 4.0 ## Despawn beyond ±(ARENA + 4) (web: updateEnemies).
 const LIFE_SECONDS := 12.0 ## Life 12, decremented in scaled seconds (web: `life: 12`).
 const SPIN_RADS := 16.0 ## Spin about Y (web: `rotation.y += wdt * 16`).
 const HIT_DISTANCE_SQUARED := 0.8 ## xz-only contact: dx² + dz² < 0.8 (web, r ≈ 0.89).
 
-const BURST_SCENE := preload("res://scenes/burst.tscn")
 ## Poof color: eraColor(shuriken) = foreground #a9b1d6, linear (web: burst on
 ## spawn/despawn/contact uses the era color; shurikens are foreground).
 const POOF_COLOR := Color(0.3967, 0.4397, 0.6724)
 const POOF_COUNT := 10 ## web: burst(..., 10, 4) on despawn and on contact.
-const POOF_SPEED := 4.0
+const POOF_SPEED := 4.0 ## web: the 4 in that same burst() call.
 
 ## Emitted right before this enemy frees itself; the spawner removes it from
 ## its simultaneous-enemy count.
@@ -64,8 +63,6 @@ func _physics_process(delta: float) -> void:
 ## back to the spawner and free. The burst is added to THIS node's parent (the
 ## spawner), never to this node — a child would die with the shuriken.
 func _despawn() -> void:
-	var burst := BURST_SCENE.instantiate() as GPUParticles3D
-	get_parent().add_child(burst)
-	burst.fire(global_position, POOF_COLOR, POOF_COUNT, POOF_SPEED)
+	Run.spawn_burst(get_parent(), global_position, POOF_COLOR, POOF_COUNT, POOF_SPEED)
 	despawned.emit()
 	queue_free()

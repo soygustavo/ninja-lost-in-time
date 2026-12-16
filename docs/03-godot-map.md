@@ -9,8 +9,12 @@
   (`RandomNumberGenerator`; optional seed via command line `--seed=N` for tests).
 - **`player.gd`**: movement with real delta; reads the input vector from the touch control or the
   keyboard.
-- **Enemies as scenes** with `Area3D` + script: `shuriken.gd`, `chaser.gd`, `drone.gd`,
-  `bullet.gd`. All multiply their delta by `run.world_scale` in `_physics_process`.
+- **Enemies as scenes** — a plain `Node3D` + script: `shuriken.gd`, `chaser.gd`, `drone.gd`,
+  `bullet.gd`. Contact is a manual xz squared-distance check against the player using the
+  threshold in [01-rules.md](01-rules.md)'s collision table (shuriken: `dx²+dz² < 0.8`), **not**
+  `Area3D` monitoring — the web reference runs the same distance test, and `Area3D` couldn't express
+  a squared threshold without a manual check anyway. All multiply their delta by `run.world_scale`
+  in `_physics_process`.
 - **`spawner.gd`**: spawn and fragment timers per the formulas in [01-rules.md](01-rules.md);
   spawns at the edges; cap of 14.
 - **`pickup.gd` (fragment)**: `Area3D`, life, blinking, streak and scoring via `run.gd`.
