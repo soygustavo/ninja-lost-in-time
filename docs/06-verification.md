@@ -21,6 +21,19 @@ scoring (score jump 429→555 = 55+70 for streak 2); hearts decrement + invulner
 after a hit; `best=985.57…` in `user://chrono-ninja.cfg` reloaded by a fresh process after
 force-stop; pause/exit flows; all Spanish strings read 1:1 against the web reference.
 
+Re-verified on ZY32CC37X9 2026-12-16 (ticket 19 — portrait + touch-text build): a fresh debug
+APK rebuilt from HEAD passed the same artifact gates; the portrait lock re-proven (merged
+manifest `screenOrientation="portrait"`, a forced mid-play `user_rotation` left
+`mRotation=ROTATION_0`, every capture 720×1600 portrait); touch wording on all five screens;
+analog stick, tap-slip and pause/back flows; era captures incl. the 3026 drones + orange bullets
+and game over; a ~10-minute session flat at 42.1–43.0 fps across 6×60 s `screenrecord` segments
+(no downward trend); package-filtered logcat clean (explicit droidlog query empty in the retained
+window; the continuous stream shows only the two documented engine-boot noise lines from the game
+pid, no ANR/crash); record `best=1303.18…` in `user://chrono-ninja.cfg` reloaded by a fresh
+process and matching the HUD's MEJOR 1303. Hand-rotation of the phone still not performable on
+this bench (device stays on the desk, no tester holds it) — the lock rests on the manifest +
+forced-rotation evidence ticket 17 established.
+
 ## On device (ZY32CC37X9 — moto g30, Android 12, non-rooted, arm64)
 
 - [x] APK installs and launches; audio unlocks on the first touch.
