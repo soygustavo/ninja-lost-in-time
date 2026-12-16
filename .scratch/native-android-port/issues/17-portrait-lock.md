@@ -6,11 +6,11 @@
 
 **Status:** ready-for-agent
 
-- [ ] Orientation locked to portrait: the app never rotates to landscape when the device is physically rotated during play (verified on ZY32CC37X9); the built artifact's merged manifest declares portrait.
-- [ ] Camera frames the whole arena at the portrait aspect — the fixed fit is re-verified at that aspect, nothing cropped (spec: same arena as the web version).
-- [ ] HUD adapted to portrait: life rhombs, score, era name, slip meter legible at phone size, slip meter under the thumb (spec story 20).
-- [ ] Touch play unaffected by the new layout: floating joystick anchors where the thumb touches, tap = time slip, pause button (top-right) consumes its own touch and never triggers slip.
-- [ ] Project docs describing orientation say portrait-only (the Android doc for sure; sweep the others for landscape mentions) — per the spec revision, superseding the handoff wording everywhere.
-- [ ] A portrait gameplay screenshot captured on the device, saved with the tracker's evidence.
+- [x] Orientation locked to portrait: the app never rotates to landscape when the device is physically rotated during play (verified on ZY32CC37X9); the built artifact's merged manifest declares portrait.
+- [x] Camera frames the whole arena at the portrait aspect — the fixed fit is re-verified at that aspect, nothing cropped (spec: same arena as the web version).
+- [x] HUD adapted to portrait: life rhombs, score, era name, slip meter legible at phone size, slip meter under the thumb (spec story 20).
+- [x] Touch play unaffected by the new layout: floating joystick anchors where the thumb touches, tap = time slip, pause button (top-right) consumes its own touch and never triggers slip.
+- [x] Project docs describing orientation say portrait-only (the Android doc for sure; sweep the others for landscape mentions) — per the spec revision, superseding the handoff wording everywhere.
+- [x] A portrait gameplay screenshot captured on the device, saved with the tracker's evidence.
 
 **Sources:** spec revision 2026-12-16 (story 20; Android export — orientation decision); ticket 16 resolution (handoff of the orientation switch); project Android doc (orientation enum table).
