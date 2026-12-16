@@ -6,24 +6,51 @@
 
 ## Parity with the web (reference: `~/Games/vibes/chrono-ninja/index.html`)
 
-- [ ] The three eras and their three enemies (shurikens / chasers / drones + bullets).
-- [ ] Slip with reload + meter (`TIEMPO LENTO` / `RECARGANDO…` / `TIEMPO LISTO`).
-- [ ] Fragmentos with streak.
-- [ ] 3 lives + invulnerability.
-- [ ] Record (persisted).
-- [ ] Pause/exit.
-- [ ] Spanish texts (copied 1:1).
+- [x] The three eras and their three enemies (shurikens / chasers / drones + bullets).
+- [x] Slip with reload + meter (`TIEMPO LENTO` / `RECARGANDO…` / `TIEMPO LISTO`).
+- [x] Fragmentos with streak.
+- [x] 3 lives + invulnerability.
+- [x] Record (persisted).
+- [x] Pause/exit.
+- [x] Spanish texts (copied 1:1).
+
+Verified on ZY32CC37X9 2026-12-16 (ticket 13): era captures in
+`.scratch/native-android-port/screenshots/` (feudal shurikens, edo chasers, 3026 drone +
+orange bullets); full slip cycle incl. `RECARGANDO…` reload; fragmento pickup with streak
+scoring (score jump 429→555 = 55+70 for streak 2); hearts decrement + invulnerability blink
+after a hit; `best=985.57…` in `user://chrono-ninja.cfg` reloaded by a fresh process after
+force-stop; pause/exit flows; all Spanish strings read 1:1 against the web reference.
 
 ## On device (ZY32CC37X9 — moto g30, Android 12, non-rooted, arm64)
 
-- [ ] APK installs and launches; audio unlocks on the first touch.
-- [ ] Floating joystick responds analog; multitouch (move + slip at the same time).
-- [ ] Quick tap anywhere triggers slip; an accidental tap on UI does not.
-- [ ] Back button and pause button → pause; pause → continuar/salir.
+- [x] APK installs and launches; audio unlocks on the first touch.
+- [x] Floating joystick responds analog; multitouch (move + slip at the same time).
+- [x] Quick tap anywhere triggers slip; an accidental tap on UI does not.
+- [x] Back button and pause button → pause; pause → continuar/salir.
 - [ ] ~10-minute session with no FPS drop (Godot overlay) and no errors in the package-filtered
       logcat.
-- [ ] Screenshots per era (feudal/edo/3026) and of the game-over screen.
-- [ ] HUD legible at phone size; slip meter under the thumb.
+- [x] Screenshots per era (feudal/edo/3026) and of the game-over screen.
+- [x] HUD legible at phone size; slip meter under the thumb.
+
+Verified on ZY32CC37X9 2026-12-16 (ticket 13), with two platform observations:
+
+- **Audio is not gesture-gated on Android.** Unlike the web build (AudioContext resume on first
+  touch), Godot registers its AudioFlinger client at process start — the title screen, before any
+  touch, already shows the game pid in `dumpsys media.audio_flinger` with the mixer writing.
+  Audio output was proven flowing during play instead: mixer `framesWritten` advanced +8.09 s of
+  audio per ~9 s wall during a gameplay window, output never in standby. The first touch (the tap
+  that starts the run) precedes every gameplay sound, so the checklist intent holds.
+- **FPS metering:** `dumpsys gfxinfo` is blind to Godot (SurfaceView GL thread — every sample
+  repeats the same totals), and `dumpsys SurfaceFlinger --latency` is dead on this build. FPS was
+  measured with device `screenrecord` + host `ffprobe` frame counting instead (see resolution).
+- The floating joystick anchors where the thumb lands and only after >24 px of travel
+  (`ANCHOR_PX`); a shorter drag never becomes a stick. Magnitude = `dist/STICK_RADIUS` clamped
+  to 0..1 — measured on-device: 25 % deflect moved +55 px screen, 50 % moved +95/−100 px over
+  1.2 s holds (theory 48/97 px at 8.5 u/s).
+- Kernel-level multitouch injection (`sendevent /dev/input/event2`) is SELinux-denied on this
+  retail device; two-finger concurrency was proven through `input motionevent` pointer injection
+  instead (stick held at one point while a second finger's tap fired slip — see
+  `screenshots/multitouch-*.png`).
 
 Device flow: `adb -s ZY32CC37X9 install -r`, launch via `monkey -p com.apps77g.chrononinja -c
 android.intent.category.LAUNCHER 1`, package-filtered logcat through the `droidlog` skill (pass an
@@ -31,13 +58,16 @@ explicit `package:` query — droidlog's `-p` flag only defines `package:mine`),
 
 ## Artifact verification (debug APK and release AAB)
 
-- [ ] `apksigner verify --print-certs <artifact>` — signature present (debug builds: Godot's
+- [x] `apksigner verify --print-certs <artifact>` — signature present (debug builds: Godot's
       auto-generated debug keystore, `CN=Godot, OU=Godot Engine, O=Stichting Godot, C=NL`).
-- [ ] `aapt2 dump badging <artifact>` — **targetSdkVersion 36**, package
+- [x] `aapt2 dump badging <artifact>` — **targetSdkVersion 36**, package
       `com.apps77g.chrononinja`, **64-bit native code** (`native-code: 'arm64-v8a'`), minSdk 24.
-- [ ] 16 KB page alignment: `zipalign -c -P 16 -v 4 <artifact>` → `Verification successful`
+- [x] 16 KB page alignment: `zipalign -c -P 16 -v 4 <artifact>` → `Verification successful`
       (for the AAB: also a bundletool config dump).
-- [ ] `unzip -l <apk>` — no `.scratch` paths, no `export_presets.cfg`, no docs packed.
+- [x] `unzip -l <apk>` — no `.scratch` paths, no `export_presets.cfg`, no docs packed.
+
+All four ran against the debug APK rebuilt from HEAD on 2026-12-16 (ticket 13) and passed; the
+release AAB gets the same pass (plus the bundletool config dump) in ticket 14.
 
 Tool paths on this machine: `~/Android/Sdk/build-tools/36.1.0/{aapt2,zipalign,apksigner}`,
 `~/Android/Sdk/platform-tools/adb`.
