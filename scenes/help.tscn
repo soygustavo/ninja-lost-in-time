@@ -1,21 +1,33 @@
 [gd_scene load_steps=3 format=3]
 
-; Help overlay (ticket 09), mirrored from the web reference's `#help`
-; (index.html 68–79) and the shared `.screen` styles: dim overlay + centered
-; panel (title.tscn's PanelBg, copied), accent 64 px "CONTROLES", the
-; controls table (web `#help table`: 20 px column gap, 6 px row gap, 18 px,
-; left-aligned — a GridContainer with `.key` accent keys and foreground
-; descriptions), and the dim "Pulsa cualquier tecla para cerrar". The "M /
-; Sonido" row returns with ticket 10's audio (the `mute` action); the powers
-; paragraph is still deliberately absent (powerups are docs/05's, ticket 16);
-; the "Esc / P" row drops "volver a todos los juegos" (a Game Vibes trip the
-; native port has no launcher for). The table centers itself in the panel
-; (web `margin: 12px auto`); the h1 gap is the 8 px MarginContainer + the
-; VBox's 8 px separation (the web's 16/12 px margins collapsing to 16).
+; Help overlay (ticket 09; touch-worded by ticket 18, spec revision
+; 2026-12-16), mirrored from the web reference's `#help` (index.html 68–79)
+; and the shared `.screen` styles: dim overlay + centered panel (title.tscn's
+; PanelBg, copied), accent 64 px "CONTROLES", the controls table (web `#help
+; table`: 20 px column gap, 6 px row gap, 18 px, left-aligned — a GridContainer
+; with accent keys and foreground descriptions), and the dim close hint.
+; The table is the touch controls table: every row maps to a touch gesture or
+; an on-screen button — Joystick = moverte, Toca = deslizamiento temporal,
+; Botón de pausa / Atrás = pausa, continuar. The web's "M / Sonido" row is
+; gone (the mute toggle has no touch affordance — the M key stays dev-only,
+; audio.gd) and the "? / Esta ayuda" row goes with it: help is reached by the
+; title's "?" button (title.tscn's HelpButton, ticket 18). The close hint
+; speaks touch too ("Toca para cerrar"); the web's "Pulsa cualquier tecla
+; para cerrar" is gone, and with it the "Esc / P" row's "volver a todos los
+; juegos" (a Game Vibes trip the native port has no launcher for). The powers
+; paragraph is still deliberately absent (powerups are docs/05's, ticket 16).
+; The table centers itself in the panel (web `margin: 12px auto`); the h1 gap
+; is the 8 px MarginContainer + the VBox's 8 px separation (the web's 16/12 px
+; margins collapsing to 16).
 ; The root is the ONE mouse_filter STOP node in the screen suite — the modal
 ; guard (help.gd): while visible it blocks the GUI underneath, like a real
-; modal. Rows are single-line by design; narrow-phone reflow belongs to the
-; device pass (era_banner.tscn's note).
+; modal, and its `_gui_input` closes the overlay on a tap (ticket 18). The
+; descriptions word-wrap within a 340 px column (ticket 18): the touch table's
+; longest description ("Deslizamiento temporal: frena el mundo · empezar") and
+; longest key ("Botón de pausa / Atrás") together exceed the 720 px design at
+; 18 px mono, so — as the web's HTML table cells do — the description wraps to
+; a second line while the key column stays single-line; the panel lands ~686 px
+; wide, centered with slack either side.
 
 [ext_resource type="Script" path="res://scripts/help.gd" id="1_help"]
 
@@ -99,7 +111,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
 theme_override_font_sizes/font_size = 18
-text = "← ↑ ↓ → / WASD"
+text = "Joystick"
 
 [node name="Desc1" type="Label" parent="Center/Panel/VBox/Table"]
 layout_mode = 2
@@ -107,13 +119,15 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
 theme_override_font_sizes/font_size = 18
 text = "Moverte"
+autowrap_mode = 3
+custom_minimum_size = Vector2(340, 0)
 
 [node name="Key2" type="Label" parent="Center/Panel/VBox/Table"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
 theme_override_font_sizes/font_size = 18
-text = "Espacio"
+text = "Toca"
 
 [node name="Desc2" type="Label" parent="Center/Panel/VBox/Table"]
 layout_mode = 2
@@ -121,13 +135,15 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
 theme_override_font_sizes/font_size = 18
 text = "Deslizamiento temporal: frena el mundo · empezar"
+autowrap_mode = 3
+custom_minimum_size = Vector2(340, 0)
 
 [node name="Key3" type="Label" parent="Center/Panel/VBox/Table"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
 theme_override_font_sizes/font_size = 18
-text = "Esc / P"
+text = "Botón de pausa / Atrás"
 
 [node name="Desc3" type="Label" parent="Center/Panel/VBox/Table"]
 layout_mode = 2
@@ -135,39 +151,13 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
 theme_override_font_sizes/font_size = 18
 text = "Pausa, continuar"
-
-[node name="Key4" type="Label" parent="Center/Panel/VBox/Table"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
-theme_override_font_sizes/font_size = 18
-text = "M"
-
-[node name="Desc4" type="Label" parent="Center/Panel/VBox/Table"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
-theme_override_font_sizes/font_size = 18
-text = "Sonido activado o no"
-
-[node name="Key5" type="Label" parent="Center/Panel/VBox/Table"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
-theme_override_font_sizes/font_size = 18
-text = "?"
-
-[node name="Desc5" type="Label" parent="Center/Panel/VBox/Table"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
-theme_override_font_sizes/font_size = 18
-text = "Esta ayuda"
+autowrap_mode = 3
+custom_minimum_size = Vector2(340, 0)
 
 [node name="Close" type="Label" parent="Center/Panel/VBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.412, 0.431, 0.529, 1)
 theme_override_font_sizes/font_size = 18
-text = "Pulsa cualquier tecla para cerrar"
+text = "Toca para cerrar"
 horizontal_alignment = 1

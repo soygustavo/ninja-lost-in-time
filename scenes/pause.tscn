@@ -2,9 +2,11 @@
 
 ; Pause screen (ticket 09), mirrored from the web reference's `#paused`
 ; (index.html 55–59) and the shared `.screen` styles: dim overlay + centered
-; panel (title.tscn's PanelBg, copied), accent 64 px "PAUSA", the web's
-; "Pulsa Esc para continuar" as an HBox of per-segment Labels (the `.key`
-; accent span; a Label has no BBCode). The web's
+; panel (title.tscn's PanelBg, copied), accent 64 px "PAUSA", the resume hint
+; as an HBox of per-segment Labels (the `.key` accent span; a Label has no
+; BBCode). Ticket 18 (spec revision 2026-12-16) touch-words the hint: "Toca
+; CONTINUAR para continuar" — the web's "Pulsa Esc para continuar" key hint is
+; gone, and the button name wears the accent span like the key did. The web's
 ; "Pulsa Q para volver a Game Vibes" line is absent — the web hides it with
 ; `history.length <= 1` and the native port has no launcher (pause.gd).
 ; The handoff §2 buttons (CONTINUAR/SALIR) have no web precedent: they wear
@@ -142,14 +144,14 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
 theme_override_font_sizes/font_size = 18
-text = "Pulsa "
+text = "Toca "
 
 [node name="Key" type="Label" parent="Center/Panel/VBox/Hint"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
 theme_override_font_sizes/font_size = 18
-text = "Esc"
+text = "CONTINUAR"
 
 [node name="Trail" type="Label" parent="Center/Panel/VBox/Hint"]
 layout_mode = 2

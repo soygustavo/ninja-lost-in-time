@@ -42,18 +42,21 @@
   then fading out. It joins `main.tscn` **before** SlipOverlay — the web DOM order is
   hud < era-banner < slipfx < screens, so the vignette paints over the sign.
 - **Screens** as `Control` panels — `title`, `pause`, `game_over`, `help` — with the
-  web-verbatim Spanish texts of [01-rules.md](01-rules.md), added after `SlipOverlay` so
+  Spanish texts of [01-rules.md](01-rules.md) (game strings web-verbatim; control strings
+  touch-adapted — ticket 18, spec revision 2026-12-16), added after `SlipOverlay` so
   they paint above it (help last = topmost). Each screen joins the `screen` group and
   answers `shows_state(state)`; the help overlay joins the `modal` group while open (its
   root is the suite's only `mouse_filter STOP`) and hides its siblings, restoring the
   state's screen on close — the web's `show()` keeps exactly one screen up. The pause
   screen carries the static Privacidad line (the spec's in-app privacy element — no web
-  link). Input: `pause` (Esc/P) and `leave` (Q) live in `run.gd`; the title starts the
-  run on `ui_accept`/click; `help` (Slash) opens the overlay when the run is not
-  playing, any key closes it.
+  link). Input: on touch the title starts the run on a tap/click, and the help overlay
+  opens from the title's "?" button (ticket 18) when the run is not playing and closes on
+  a tap; the dev keyboard paths stay (`pause` Esc/P and `leave` Q in `run.gd`,
+  `ui_accept` start, `help` Slash open / any key close).
 - **Typography**: `assets/fonts/JetBrainsMonoNerdFont-Regular.ttf` (OFL — license beside
-  it) as `gui/theme/custom_font`: the web's `ui-monospace` stack resolves to that face,
-  and it carries the `←↑↓→` arrow glyphs the engine's built-in font lacks.
+  it) as `gui/theme/custom_font`: the web's `ui-monospace` stack resolves to that face;
+  it originally also carried the `←↑↓→` arrow glyphs, which left the UI with ticket 18's
+  touch text.
 - **Vortex**: 3 point-rings on the ground orbiting (speeds +0.1, −0.16, +0.24; 110/80/50 points)
   with `MultiMeshInstance3D` or `GPUParticles3D`; ambient dust (`GPUParticles3D`, ~130 rising
   particles).

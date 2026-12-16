@@ -41,7 +41,9 @@ signal hit_landed() ## A hit landed (ticket 10) — emitted after `hurt()`'s gua
 
 enum State { TITLE, PLAYING, PAUSED, OVER }
 ## The slip's state for the HUD (ticket 09) — the web meter ternary:
-## ACTIVE → TIEMPO LENTO, RELOADING → RECARGANDO…, READY → TIEMPO LISTO — ESPACIO.
+## ACTIVE → TIEMPO LENTO, RELOADING → RECARGANDO…, READY → TIEMPO LISTO
+## (ticket 18 dropped the web's "— ESPACIO" suffix from the ready label —
+## the meter speaks touch; the spec story 8 names the three states).
 enum SlipState { READY, ACTIVE, RELOADING }
 
 const START_LIVES := 3 ## web: `hearts = 3`.
@@ -97,8 +99,9 @@ const BURST_SCENE := preload("res://scenes/burst.tscn")
 
 ## The state machine. Starts TITLE (ticket 09) — the web boots into
 ## `state = 'title'` with the title screen over a fresh world; a run begins
-## through `start_run()` (the title screen's Espacio/click, the game-over
-## retry) and `exit_to_title()` (the pause screen's salir) lands back here.
+## through `start_run()` (the title screen's start tap/click — ticket 18's
+## touch wording — and the game-over retry) and `exit_to_title()` (the pause
+## screen's salir) lands back here.
 var state: State = State.TITLE
 ## Real seconds since the run started (the survival clock; never scaled).
 var elapsed := 0.0
@@ -229,7 +232,9 @@ func difficulty() -> float:
 
 ## The slip's state for the HUD (ticket 09) — the web meter's label ternary:
 ## `slipTime > 0 ? 'TIEMPO LENTO' : slipCd > 0 ? 'RECARGANDO…' : 'TIEMPO LISTO — ESPACIO'`.
-## The meter fill is derivable from `slip_time`/`slip_cd` and the two consts.
+## The port's ready label drops the "— ESPACIO" suffix (ticket 18 — the meter
+## speaks touch; the labels live in hud.gd). The meter fill is derivable from
+## `slip_time`/`slip_cd` and the two consts.
 func slip_state() -> SlipState:
 	if slip_time > 0.0:
 		return SlipState.ACTIVE
@@ -251,7 +256,7 @@ static func format_score(value: float) -> String:
 
 ## Starts a slip (web: `startSlip()`), guarded like the web's call site — only
 ## while playing, with no slip active and no reload running — so any input
-## source (the keyboard today, ticket 11's tap tomorrow) can call it freely.
+## source (the touch tap and the dev keyboard) can call it freely.
 ## The world drops to 30 % and an accent particle ring bursts at the ninja;
 ## the web's pitch-down/noise cue rides `slip_started` into the audio autoload.
 func start_slip() -> void:
@@ -482,9 +487,10 @@ func _recycle_burst(burst: GPUParticles3D) -> void:
 		_burst_pool.push_back(burst)
 
 
-## (Re)starts a run — the game-over retry and the title screen's Espacio/click
-## (ticket 09). Resets the run state here; the spawner, the player, the slip
-## overlay and the era banner listen for `run_started` and reset themselves.
+## (Re)starts a run — the game-over retry and the title screen's start
+## tap/click (tickets 09/18). Resets the run state here; the spawner, the
+## player, the slip overlay and the era banner listen for `run_started` and
+## reset themselves.
 ## The RNG stream continues (web parity: `reset()` never re-seeds).
 func start_run() -> void:
 	_reset_run_slate()

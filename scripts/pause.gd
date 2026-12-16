@@ -1,14 +1,17 @@
 extends Control
 ## Pause screen (ticket 09) — the web reference's `#paused` (index.html
-## 55–59): "PAUSA" + "Pulsa Esc para continuar", shown while the run sits in
-## PAUSED. The web's second line ("Pulsa Q para volver a Game Vibes") is
-## hidden on the web whenever the history holds no launcher
-## (`history.length <= 1`); the native port has no launcher at all, so that
-## line is absent here — and salir lands on the title, not Game Vibes.
+## 55–59): "PAUSA" + the resume hint, shown while the run sits in PAUSED.
+## Ticket 18 (spec revision 2026-12-16) touch-words the hint: "Toca CONTINUAR
+## para continuar" — the web's "Pulsa Esc para continuar" key hint is gone,
+## and the button name wears the accent span like the key did. The web's
+## second line ("Pulsa Q para volver a Game Vibes") is hidden on the web
+## whenever the history holds no launcher (`history.length <= 1`); the native
+## port has no launcher at all, so that line is absent here — and salir lands
+## on the title, not Game Vibes.
 ##
 ## The handoff §2 (approved) adds the touch-ready buttons: CONTINUAR resumes
 ## the run (`Run.resume()`), SALIR exits to the title (`Run.exit_to_title()`).
-## The keyboard paths stay in run.gd (Esc/P toggles pause, Q leaves — both
+## The dev keyboard paths stay in run.gd (Esc/P toggles pause, Q leaves — both
 ## guarded against the modal help overlay). The static Privacidad line is the
 ## Play in-app privacy element (spec: "a static Spanish 'Privacidad' text line
 ## … stating that no personal data is collected — no web link inside the

@@ -27,7 +27,8 @@ for Google Play:
 - **New input layer only where the platform forces it**: floating joystick for movement, quick tap
   anywhere on the screen for time slip, multitouch, back button → pause (see
   [02-controls.md](02-controls.md)).
-- All in-game text in Spanish, copied 1:1 from the web version; fixed dark palette; audio
+- All in-game text in Spanish — the game's wording copied 1:1 from the web version, control
+  descriptions rewritten for touch (spec revision 2026-12-16); fixed dark palette; audio
   synthesized in code (self-contained project); adaptive icon derived from the existing `icon.svg`.
 - Release mechanics that satisfy Play's gates: a gradle pipeline emitting a signed AAB (arm64-v8a +
   x86_64) with targetSdk 36 and verified 16 KB alignment; the privacy policy published on GitHub
@@ -46,8 +47,9 @@ for Google Play:
    in-game title stays **NINJA DEL TIEMPO**.
 5. **Package**: `com.apps77g.chrononinja` — permanent from first publication; replaces the never
    published `dev.omarchy.chrononinja`.
-6. **Language**: project docs in English; all in-game text in Spanish, copied 1:1 from the web
-   version.
+6. **Language**: project docs in English; all in-game text in Spanish — the game's wording
+   copied 1:1 from the web version, control descriptions rewritten for touch (spec revision
+   2026-12-16; ticket 18).
 7. **Fixed dark palette** (see [01-rules.md](01-rules.md)). The light theme (system-following) is
    deferred to polish (F6): **ask the user at polish time, never decide it silently.**
 8. **Audio synthesized in code** at startup — no external audio files; the project stays

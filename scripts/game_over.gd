@@ -6,9 +6,13 @@ extends Control
 ## restores this screen through `shows_state()` when the help overlay closes
 ## on the over state.
 ##
-## Retry mirrors the web: Espacio/Enter (the web's `action`) or a click
-## anywhere restarts the run through `Run.start_run()`. Everything here is
-## mouse_filter IGNORE so clicks fall through to this handler.
+## The retry hint speaks touch (ticket 18, spec revision 2026-12-16): "Toca
+## para volver a intentarlo" replaces the web's "Pulsa Espacio para volver a
+## intentarlo". The retry itself mirrors the web: a tap anywhere (touch
+## arrives as the emulated mouse — ticket 11) or the dev keyboard's
+## Espacio/Enter (the web's `action`) restarts the run through
+## `Run.start_run()`. Everything here is mouse_filter IGNORE so taps fall
+## through to this handler.
 ##
 ## The record line is a deliberate addition over the web's over screen, which
 ## keeps the record number on the HUD (`MEJOR <best>` — the native HUD,

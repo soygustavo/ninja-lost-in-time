@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 ; Title screen (ticket 09), mirrored from the web reference's `#title`
 ; (index.html 47–53) and the shared `.screen` styles (line 12–18): dim
@@ -17,8 +17,18 @@
 ; are one HBox of per-segment Labels (centered) — a Label has no BBCode, and
 ; partial coloring is a RichTextLabel's job the rest of the suite avoids.
 ; Letter-spacing on the h1 (web 4 px) has no Label equivalent (era_banner.tscn's
-; note). Every node is mouse_filter IGNORE so the start click falls through to
-; title.gd (the web's .screen is pointer-events: none).
+; note). Every node is mouse_filter IGNORE so the start tap falls through to
+; title.gd (the web's .screen is pointer-events: none) — the one exception is
+; the HelpButton, the screen's only STOP node.
+;
+; Ticket 18 (spec revision 2026-12-16): the objective stays web-verbatim, but
+; the controls line and the hint speak touch — "Joystick para moverte · Toca
+; para empezar" and "Toca ? para todos los controles" — replacing the web's
+; key hints (←↑↓→ / WASD / Espacio / ?). The "?" hint gains its touch
+; affordance: a HelpButton in the pause button's slot (top-right, 48 px at a
+; 16 px inset, the HUD's pause-button pattern — same palette, STOP filter, so
+; its own tap opens help and never starts the run). The keyboard paths stay
+; for dev only and are never displayed (title.gd/help.gd).
 
 [ext_resource type="Script" path="res://scripts/title.gd" id="1_title"]
 
@@ -37,6 +47,56 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+
+; The HelpButton's palette — pause.tscn's button StyleBoxes, copied (the HUD's
+; pause button wears the same set; ticket 18).
+[sub_resource type="StyleBoxFlat" id="BtnNormal"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.169, 0.177, 0.232, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="BtnHover"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.203, 0.212, 0.273, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="BtnPressed"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.237, 0.247, 0.315, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="Title" type="Control"]
 anchors_preset = 15
@@ -119,37 +179,23 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
 theme_override_font_sizes/font_size = 18
-text = "←↑↓→"
+text = "Joystick"
 
 [node name="Text1" type="Label" parent="Center/Panel/VBox/Controls"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
 theme_override_font_sizes/font_size = 18
-text = " o "
+text = " para moverte · "
 
 [node name="Key2" type="Label" parent="Center/Panel/VBox/Controls"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
 theme_override_font_sizes/font_size = 18
-text = "WASD"
+text = "Toca"
 
 [node name="Text2" type="Label" parent="Center/Panel/VBox/Controls"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
-theme_override_font_sizes/font_size = 18
-text = " para moverte · "
-
-[node name="Key3" type="Label" parent="Center/Panel/VBox/Controls"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
-theme_override_font_sizes/font_size = 18
-text = "Espacio"
-
-[node name="Text3" type="Label" parent="Center/Panel/VBox/Controls"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
@@ -161,5 +207,26 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.412, 0.431, 0.529, 1)
 theme_override_font_sizes/font_size = 18
-text = "? para todos los controles"
+text = "Toca ? para todos los controles"
 horizontal_alignment = 1
+
+[node name="HelpButton" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -64.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 64.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_colors/font_hover_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("BtnNormal")
+theme_override_styles/hover = SubResource("BtnHover")
+theme_override_styles/pressed = SubResource("BtnPressed")
+text = "?"

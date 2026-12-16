@@ -12,6 +12,11 @@
 - **UI buttons** (pause, top-right) consume their own touch and do **not** trigger slip.
 - **Android back button** and the pause button → open pause (never direct exit); the pause screen
   offers continuar/salir.
+- **Help** is reachable by touch (ticket 18, spec revision 2026-12-16): the title screen's "?"
+  button opens the controls table (the keyboard `help` action stays for dev), a tap closes it, and
+  every row maps to a touch gesture or an on-screen button — the web's key rows (arrows/WASD,
+  Espacio, Esc/P, M, ?) are gone from player-visible text. The sound toggle has no touch
+  affordance, so its row is gone with them (the M key stays dev-only).
 - In Godot: `InputEventScreenTouch`/`InputEventScreenDrag` via `_unhandled_input`; disable system
   gestures in the play area; viewport scaling for high DPI.
 

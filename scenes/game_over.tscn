@@ -3,13 +3,17 @@
 ; Minimal game over screen (ticket 04, completed by ticket 08): dim overlay +
 ; centered panel with "EL TIEMPO TE ATRAPÓ", the run's story — `Sobreviviste
 ; N segundos · M fragmentos recogidos`, the record (`MEJOR n`) and the
-; "¡Nuevo récord!" cheer (accent, the web's `.key` color) — and the web's
-; retry line. Panel and colors follow the web .screen styles (overlay =
+; "¡Nuevo récord!" cheer (accent, the web's `.key` color) — and the retry
+; hint. Panel and colors follow the web .screen styles (overlay =
 ; background at 45%, panel = background at 88% with a 14% foreground border,
 ; radius 14, padding 28/44; title accent 64px, text foreground 18px — UI
 ; colors are sRGB literals, hex in comments). The full screen suite lands in
-; ticket 09. Every node is mouse_filter IGNORE so clicks fall through to the
-; screen's _unhandled_input (retry on click anywhere, like the web).
+; ticket 09. Every node is mouse_filter IGNORE so taps fall through to the
+; screen's _unhandled_input (retry on tap anywhere, like the web's click).
+; Ticket 18 (spec revision 2026-12-16) touch-words the retry hint: "Toca para
+; volver a intentarlo" replaces the web's "Pulsa Espacio para volver a
+; intentarlo" — a single Label now (the web's accent `.key` span had a key to
+; color; a tap names no key).
 
 [ext_resource type="Script" path="res://scripts/game_over.gd" id="1_over"]
 
@@ -98,25 +102,9 @@ theme_override_font_sizes/font_size = 18
 text = "¡Nuevo récord!"
 horizontal_alignment = 1
 
-[node name="Hint" type="HBoxContainer" parent="Center/Panel/VBox"]
-layout_mode = 2
-alignment = 1
-mouse_filter = 2
-
-[node name="Lead" type="Label" parent="Center/Panel/VBox/Hint"]
+[node name="Hint" type="Label" parent="Center/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
 theme_override_font_sizes/font_size = 18
-text = "Pulsa "
-
-[node name="Key" type="Label" parent="Center/Panel/VBox/Hint"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
-theme_override_font_sizes/font_size = 18
-text = "Espacio"
-
-[node name="Trail" type="Label" parent="Center/Panel/VBox/Hint"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
-theme_override_font_sizes/font_size = 18
-text = " para volver a intentarlo"
+text = "Toca para volver a intentarlo"
+horizontal_alignment = 1

@@ -1,22 +1,26 @@
 extends Control
-## Help overlay (ticket 09) — the web reference's `#help` (index.html
-## 68–79, 1153–1157): opens on `?` (the `help` action — physical Slash,
-## layout-independent like the web's `event.code === 'Slash'`) whenever the
-## run is NOT playing, and closes on any key.
+## Help overlay (ticket 09; touch-worded by ticket 18, spec revision
+## 2026-12-16) — the web reference's `#help` (index.html 68–79, 1153–1157).
+## The table is the touch controls table: every row maps to a touch gesture or
+## an on-screen button (Joystick = moverte, Toca = deslizamiento temporal,
+## Botón de pausa / Atrás = pausa, continuar). The web's "M / Sonido" row is
+## gone — the mute toggle has no touch affordance (the M key stays dev-only,
+## audio.gd) — and the "? / Esta ayuda" row goes with it: help is reached by
+## the title's "?" button (title.tscn's HelpButton, which calls the public
+## `open()` below), or for dev by the `help` key action (physical Slash,
+## layout-independent like the web's `event.code === 'Slash'`), whenever the
+## run is NOT playing. It closes on a tap — the root's STOP filter delivers
+## the tap's pointer events to `_gui_input` below (press-only, so the raw
+## release riding the tap that opened it can never close it again) — or, for
+## dev, on any key (the web closes on any key too).
 ##
 ## The web swaps the screen underneath out while help is up (`show('help')`
 ## toggles exactly one `.show` class), so the native overlay hides its sibling
 ## screens on open and restores the one for the current state on close — one
 ## dim at a time, like the web. State cannot move while help swallows every
-## key (run.gd's modal guards + this root's STOP filter keep the run frozen),
-## so the state at close is the state help was open from (the web's
+## input (run.gd's modal guards + this root's STOP filter keep the run
+## frozen), so the state at close is the state help was open from (the web's
 ## `_helpFrom`).
-##
-## Table rows 1:1 except one deliberate drop and the powerups paragraph, both
-## flagged in the resolution: the "Esc / P" row loses "volver a todos los
-## juegos" (a Game Vibes trip the native port has no launcher for). The "M /
-## Sonido" row returned with ticket 10's audio (the `mute` action). The powers
-## paragraph stays out with the powerups (docs/05, ticket 16).
 ##
 ## Modal: the root is a full-rect mouse_filter STOP while visible — it blocks
 ## the GUI underneath (a deliberate divergence from the web's
@@ -26,9 +30,44 @@ extends Control
 ## order (this node, last in main.tscn, sees a key first; run.gd's
 ## `_unhandled_input` runs last).
 
+const HELP_OVERLAY_GROUP := &"help_overlay" ## The group title.gd's "?" button finds the overlay through — the touch entry point (ticket 18).
+
+
 func _ready() -> void:
 	visible = false
 	add_to_group(&"screen")
+	add_to_group(HELP_OVERLAY_GROUP)
+
+
+## Opens the overlay — public: the title's "?" button (ticket 18) calls it,
+## and the dev `help` key action below lands here too. Guarded, so a second
+## open while visible is a no-op.
+func open() -> void:
+	if visible:
+		return
+	visible = true
+	add_to_group(&"modal")
+	# web show('help'): the screen underneath loses its .show.
+	var screens: Array = get_tree().get_nodes_in_group(&"screen")
+	for screen in screens:
+		if screen != self:
+			screen.visible = false
+
+
+## Closes on a tap (ticket 18): the root's STOP filter delivers pointer
+## events here — the emulated mouse press of a tap and the raw touch press
+## both arrive (the engine dispatches the emulated mouse first — touch.gd's
+## note), and press-only means the raw release riding the tap that OPENED the
+## overlay (the "?" button's emulated-mouse release opens it) never closes it
+## again. The web closes on any key — that key path stays in
+## `_unhandled_input` for dev.
+func _gui_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	var press: bool = (event is InputEventMouseButton and event.pressed) \
+		or (event is InputEventScreenTouch and event.pressed)
+	if press:
+		_close()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -42,18 +81,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close()
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"help") and Run.state != Run.State.PLAYING:
-		_open()
+		open()
 		get_viewport().set_input_as_handled()
-
-
-func _open() -> void:
-	visible = true
-	add_to_group(&"modal")
-	# web show('help'): the screen underneath loses its .show.
-	var screens: Array = get_tree().get_nodes_in_group(&"screen")
-	for screen in screens:
-		if screen != self:
-			screen.visible = false
 
 
 func _close() -> void:

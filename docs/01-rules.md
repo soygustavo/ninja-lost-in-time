@@ -3,7 +3,8 @@
 > Split from the handoff doc §1 into English per ticket 01. Every formula below was extracted from
 > the web reference (`~/Games/vibes/chrono-ninja/index.html`, section `THE GAME`) — the living
 > source of truth. Copy these rules exactly; parity is verified against the web version, not
-> re-derived. All UI strings quoted here stay in Spanish — they are copied 1:1.
+> re-derived. All UI strings quoted here stay in Spanish — game strings copied 1:1 from the web,
+> control strings touch-adapted per the spec revision of 2026-12-16 (ticket 18).
 
 ## World
 
@@ -31,7 +32,8 @@ Godot: a fixed `Camera3D` with equivalent framing, or a 3D project with clear bo
   projectiles, and spawn timers); the player uses real delta.
 - Grants **no** invulnerability (it only slows; dodging is skill).
 - Visual: bluish vignette/overlay + particle ring on activation; meter label states
-  (`TIEMPO LENTO` / `RECARGANDO…` / `TIEMPO LISTO — ESPACIO`).
+  (`TIEMPO LENTO` / `RECARGANDO…` / `TIEMPO LISTO`) — the port drops the web's "— ESPACIO"
+  suffix from the ready state (ticket 18, spec revision 2026-12-16: the meter speaks touch).
 - Audio: pitch-down 980→120 Hz sine 0.6 s + short noise on activation; pitch-up 180→760 Hz on end.
 
 ## Lives and damage
@@ -97,7 +99,7 @@ Rotation every **22 s**; on change: current enemies and projectiles dissolve (bu
 Optional: a light theme following the system (background ~`#eceff4`); decide at polish — never
 silently (see [00-vision.md](00-vision.md)).
 
-## Screen texts (Spanish, copy 1:1 from the web)
+## Screen texts (Spanish — game strings 1:1 from the web, control strings touch-adapted)
 
 - Title: `NINJA DEL TIEMPO` + objective + controls.
 - Pause: `PAUSA` + continuar + salir.

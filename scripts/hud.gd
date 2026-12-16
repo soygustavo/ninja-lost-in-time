@@ -83,12 +83,14 @@ func _refresh_lives(lives: int) -> void:
 
 ## The slip meter (web: `draw()`'s meter block): the label ternary, the fill
 ## width ternary, and the ready/active classes — ready only while playing, so
-## off-play a full meter stays muted (the label still reads TIEMPO LISTO —
-## ESPACIO at zero cooldown). The 12 px glow on ready/active is bloom
+## off-play a full meter stays muted (the label still reads TIEMPO LISTO at
+## zero cooldown — ticket 18 dropped the web's "— ESPACIO" suffix: the meter
+## speaks touch, and the spec story 8 names the states TIEMPO LENTO /
+## RECARGANDO… / TIEMPO LISTO). The 12 px glow on ready/active is bloom
 ## (ticket 12).
 func _refresh_slip_meter() -> void:
 	var state := Run.slip_state()
-	var label := "TIEMPO LISTO — ESPACIO"
+	var label := "TIEMPO LISTO"
 	var fill := 1.0
 	var color := IDLE_FILL
 	match state:
