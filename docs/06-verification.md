@@ -27,7 +27,7 @@ force-stop; pause/exit flows; all Spanish strings read 1:1 against the web refer
 - [x] Floating joystick responds analog; multitouch (move + slip at the same time).
 - [x] Quick tap anywhere triggers slip; an accidental tap on UI does not.
 - [x] Back button and pause button → pause; pause → continuar/salir.
-- [ ] ~10-minute session with no FPS drop (Godot overlay) and no errors in the package-filtered
+- [x] ~10-minute session with no FPS drop (Godot overlay) and no errors in the package-filtered
       logcat.
 - [x] Screenshots per era (feudal/edo/3026) and of the game-over screen.
 - [x] HUD legible at phone size; slip meter under the thumb.
