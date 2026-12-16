@@ -1,0 +1,49 @@
+[gd_scene load_steps=5 format=3]
+
+; The fragment rig (ticket 08), mirrored 1:1 from the web reference's
+; `geo.shard = new THREE.OctahedronGeometry(0.38)` in the C.shard material.
+; Godot has no octahedron primitive — the mapping is the drone's core's
+; (ticket 07): two square pyramids (CylinderMesh with radial_segments 4 and
+; one radius 0) joined base-to-base, each 0.38 tall with its 0.38-circumradius
+; square at y = 0, the top one's apex at +0.38 and the bottom one's at −0.38 —
+; the six vertices land exactly on the web's (±0.38, 0, 0), (0, ±0.38, 0),
+; (0, 0, ±0.38), and a 4-segment Godot cylinder puts its square's corners on
+; the ±x/±z axes too (probed in ticket 07), so no extra rotation is needed.
+; The material is the web's C.shard: cyan #449dab albedo + emissive cyan at
+; 1.4, roughness 0.2 — colors in linear space (docs/01-rules.md, Colors).
+; Unlike the drone there is no ring and no core pivot: the web's shard is a
+; single mesh that spins and bobs as one (draw()'s shard loop).
+
+[ext_resource type="Script" path="res://scripts/pickup.gd" id="1_pickup"]
+
+[sub_resource type="StandardMaterial3D" id="MatShard"]
+albedo_color = Color(0.0578, 0.3372, 0.4072, 1)
+roughness = 0.2
+emission_enabled = true
+emission = Color(0.0578, 0.3372, 0.4072, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="CylinderMesh" id="MeshShardTop"]
+top_radius = 0.0
+bottom_radius = 0.38
+height = 0.38
+radial_segments = 4
+
+[sub_resource type="CylinderMesh" id="MeshShardBottom"]
+top_radius = 0.38
+bottom_radius = 0.0
+height = 0.38
+radial_segments = 4
+
+[node name="Pickup" type="Node3D"]
+script = ExtResource("1_pickup")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19, 0)
+mesh = SubResource("MeshShardTop")
+material_override = SubResource("MatShard")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19, 0)
+mesh = SubResource("MeshShardBottom")
+material_override = SubResource("MatShard")

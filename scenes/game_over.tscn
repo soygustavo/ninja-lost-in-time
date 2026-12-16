@@ -1,13 +1,15 @@
 [gd_scene load_steps=3 format=3]
 
-; Minimal game over screen (ticket 04): dim overlay + centered panel with
-; "EL TIEMPO TE ATRAPÓ", the survival time and the web's retry line. Panel
-; and colors follow the web .screen styles (overlay = background at 45%,
-; panel = background at 88% with a 14% foreground border, radius 14, padding
-; 28/44; title accent 64px, text foreground 18px — UI colors are sRGB
-; literals, hex in comments). The full screen suite lands in ticket 09.
-; Every node is mouse_filter IGNORE so clicks fall through to the screen's
-; _unhandled_input (retry on click anywhere, like the web).
+; Minimal game over screen (ticket 04, completed by ticket 08): dim overlay +
+; centered panel with "EL TIEMPO TE ATRAPÓ", the run's story — `Sobreviviste
+; N segundos · M fragmentos recogidos`, the record (`MEJOR n`) and the
+; "¡Nuevo récord!" cheer (accent, the web's `.key` color) — and the web's
+; retry line. Panel and colors follow the web .screen styles (overlay =
+; background at 45%, panel = background at 88% with a 14% foreground border,
+; radius 14, padding 28/44; title accent 64px, text foreground 18px — UI
+; colors are sRGB literals, hex in comments). The full screen suite lands in
+; ticket 09. Every node is mouse_filter IGNORE so clicks fall through to the
+; screen's _unhandled_input (retry on click anywhere, like the web).
 
 [ext_resource type="Script" path="res://scripts/game_over.gd" id="1_over"]
 
@@ -75,6 +77,19 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
 theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="Record" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+
+[node name="NewRecord" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "¡Nuevo récord!"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="Center/Panel/VBox"]

@@ -19,7 +19,10 @@
   in `_physics_process`.
 - **`spawner.gd`**: spawn and fragment timers per the formulas in [01-rules.md](01-rules.md);
   spawns at the edges; cap of 14.
-- **`pickup.gd` (fragment)**: `Area3D`, life, blinking, streak and scoring via `run.gd`.
+- **`pickup.gd` (fragment)**: plain `Node3D` + a manual xz squared-distance pickup
+  check (`dx²+dz² < 1.1`, the web's test — the same pattern as the enemies above, and the
+  ninja has no physics body for an `Area3D` to monitor), life, blinking, streak and scoring
+  via `run.gd`.
 - **HUD `Control`**: life rhombs (`Polygon2D`), score, era, slip meter. Paint order is the
   web's DOM order — hud < slip vignette < screens — so the HUD must join `main.tscn`'s
   Control tree **before** `SlipOverlay` (like `GameOver` does). A `CanvasLayer`-based HUD

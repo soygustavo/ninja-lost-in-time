@@ -1,17 +1,22 @@
 extends Node
-## Run state autoload (tickets 04–06) — the run's brain.
+## Run state autoload (tickets 04–08) — the run's brain.
 ##
 ## Owns the state machine (title/playing/paused/over), elapsed time, lives,
-## the time-slip machine, the era cycle and the seeded RNG every spawn draws
-## from. Rules copied 1:1 from the web reference (`hurt()`, `startSlip()`,
-## `nextEra()`, `reset()`, `difficulty()`): 3 lives; a hit = −1 life + 1.6 s
-## blinking invulnerability + camera shake 0.5 + red burst; at 0 lives the run
-## ends carrying the survival time; the slip slows the world to 30 % for 2.4 s
-## on an 8 s reload (from activation — the web starts the cooldown at
-## activation, overlapping the slip) with no invulnerability granted; the era
-## cycle advances every 22 s (real delta — the era clock is never slowed by a
-## slip) and `start_run()` restarts it at the first era. Score/best (ticket 08)
-## will join here as a stable anchor.
+## the time-slip machine, the era cycle, the score/best/streak state and the
+## seeded RNG every spawn draws from. Rules copied 1:1 from the web reference
+## (`hurt()`, `startSlip()`, `nextEra()`, `reset()`, `difficulty()`,
+## `updateShards()`, `endRound()`): 3 lives; a hit = −1 life + 1.6 s blinking
+## invulnerability + camera shake 0.5 + red burst; at 0 lives the run ends
+## carrying the survival time; the slip slows the world to 30 % for 2.4 s on an
+## 8 s reload (from activation — the web starts the cooldown at activation,
+## overlapping the slip) with no invulnerability granted; the era cycle advances
+## every 22 s (real delta — the era clock is never slowed by a slip) and
+## `start_run()` restarts it at the first era. Scoring (ticket 08): survival
+## +10 points/second on the real clock, fragment pickups award
+## `40 + 15·min(streak, 8)` with a 4 s streak window (also real delta — the
+## spec's slip list scales enemies, projectiles and spawn timers, not the
+## score), and the best score persists on the device through a ConfigFile
+## (the native counterpart of the web's localStorage).
 ##
 ## Seed: `--seed=N` on the command line makes a run reproducible (web:
 ## `#seed=N`). Godot splits the command line into engine args (before `--`)
@@ -27,10 +32,11 @@ extends Node
 signal state_changed(state: State) ## No listener yet — the HUD/pause screens (ticket 09) watch it.
 signal lives_changed(lives: int) ## No listener yet — the HUD life rhombs (ticket 09) watch it.
 signal run_started()
-signal game_over(survived_seconds: float)
+signal game_over(survived_seconds: float, fragments_taken: int, best: float, new_record: bool) ## The run ended (ticket 08 widens it): the game-over screen tells the whole story — time, fragments, record, ¡Nuevo récord!
 signal slip_started() ## The slip began — the vignette (slip_overlay.gd) fades in; ticket 10 wires the pitch-down cue.
 signal slip_ended() ## The slip ran out — the vignette fades out; ticket 10 wires the pitch-up cue.
 signal era_changed(era_index: int) ## The timeline shifted (ticket 06) — the spawner dissolves the field, the banner (era_banner.gd) signs the new era; ticket 09's HUD era tag and ticket 10's chord watch it too.
+signal fragment_collected(streak: int) ## A fragment was picked up (ticket 08) — no listener yet: ticket 10 wires the two-note streak tone `620·(1+min(streak,8)·0.12)` (web: `updateShards()`'s pickup branch).
 
 enum State { TITLE, PLAYING, PAUSED, OVER }
 ## The slip's state for the HUD (ticket 09) — the web meter ternary:
@@ -52,6 +58,26 @@ const SLIP_RING_COUNT := 20 ## web: burst(player.position, PALETTE.accent, 20, 5
 const SLIP_RING_SPEED := 5.0 ## web: the 5 in that same burst() call.
 
 const ERA_SECONDS := 22.0 ## web: `ERA_SECONDS = 22` — each era lasts 22 s before the timeline shifts.
+
+## Scoring (ticket 08), copied 1:1 from the web reference (`update()`'s score
+## line and `updateShards()`'s pickup branch): survival pays SCORE_PER_SECOND
+## per real second; a pickup pays FRAGMENT_POINTS + STREAK_BONUS_PER·min(streak,
+## STREAK_CAP); the streak continues when a pickup lands within STREAK_WINDOW
+## of the previous one. All on the real clock — the slip list scales enemies,
+## projectiles and spawn timers, never the score.
+const SCORE_PER_SECOND := 10.0 ## web: `score += dt * 10`.
+const FRAGMENT_POINTS := 40 ## web: the `40` in `40 + Math.min(streak, 8) * 15`.
+const STREAK_BONUS_PER := 15 ## web: the `15` per streak point in that same expression.
+const STREAK_CAP := 8 ## web: `Math.min(streak, 8)` — the bonus caps at streak 8.
+const STREAK_WINDOW := 4.0 ## web: `streakTimer = 4` — seconds to keep the streak alive.
+
+## The record (ticket 08) — the native counterpart of the web's
+## `saved.set('best', ...)` localStorage entry: a ConfigFile under `user://`
+## (docs/03-godot-map.md), loaded at boot and written whenever a run beats it.
+const RECORD_PATH := "user://chrono-ninja.cfg"
+const RECORD_SECTION := "record"
+const RECORD_KEY := "best"
+
 ## The era cycle (web: `ERAS`), in rotation order — complete since ticket 07:
 ## ÉPOCA FEUDAL → EDÔ SOMBRÍO → AÑO 3026 → back to ÉPOCA FEUDAL. Keyed entries
 ## like arena.gd's RINGS — name and kind self-describing at every use site.
@@ -86,6 +112,17 @@ var slip_cd := 0.0
 ## while PLAYING; `start_run()` restarts it at the first era (web: `reset()`).
 var era_index := 0
 var era_timer := ERA_SECONDS
+## Scoring (ticket 08), all on the real clock (web parity — see the consts):
+## `score` accumulates +10/second of survival plus every pickup; `best` is the
+## record loaded from the ConfigFile at boot and written when a run beats it
+## (web: `best = saved.get('best', null)`); `streak`/`streak_timer`/
+## `fragments_taken` mirror the web's `streak`, `streakTimer` and `shardsTaken`.
+## Ticket 09's HUD reads `score`/`best` each frame, like the web's `updateHud()`.
+var score := 0.0
+var best := 0.0
+var streak := 0
+var streak_timer := 0.0
+var fragments_taken := 0
 ## The seed in use (−1 when the run randomized), kept for tests and debug.
 var run_seed := -1
 ## The run's RNG — every spawn draws from this, so seeds reproduce runs.
@@ -100,12 +137,22 @@ func _ready() -> void:
 		rng.seed = run_seed
 	else:
 		rng.randomize()
+	_load_record()
 
 
 func _process(delta: float) -> void:
 	if state != State.PLAYING:
 		return
 	elapsed += delta
+	# Scoring (web: `score += dt * 10` in `update()`) — the survival clock's
+	# twin, on the real delta; the ×2 powerup multiplier of the web line is
+	# out of scope (powerups arrive after the port, docs/05).
+	score += delta * SCORE_PER_SECOND
+	# The streak window (web: `streakTimer -= dt; if (streakTimer <= 0)
+	# streak = 0`) — real delta: the 4 s window is wall-clock, slip or no slip.
+	streak_timer -= delta
+	if streak_timer <= 0.0:
+		streak = 0
 	# Time slip (web: `update()`'s slip block). Duration and reload tick on
 	# real delta and freeze with the run (the web's `update()` only runs while
 	# playing); the world scale drops to 30 % for the slip's duration — the
@@ -197,6 +244,22 @@ func player_node() -> Node3D:
 	return _player
 
 
+## One fragment picked up (web: `updateShards()`'s pickup branch — pickup.gd
+## fires the cyan burst at the fragment's spot and calls in here for the
+## state): the streak continues when the previous pickup landed within
+## STREAK_WINDOW (web: `streak = streakTimer > 0 ? streak + 1 : 1`), else it
+## restarts at 1; the window re-arms to 4 s (web: `streakTimer = 4`); the
+## points are `40 + 15·min(streak, 8)` (web: `score += (40 + Math.min(streak,
+## 8) * 15) * mult` — the ×2 `mult` is a powerup, out of scope). The web's
+## two-note streak tone rides the `fragment_collected` seam into ticket 10.
+func collect_fragment() -> void:
+	fragments_taken += 1
+	streak = streak + 1 if streak_timer > 0.0 else 1
+	streak_timer = STREAK_WINDOW
+	score += FRAGMENT_POINTS + STREAK_BONUS_PER * minf(float(streak), float(STREAK_CAP))
+	fragment_collected.emit(streak)
+
+
 ## One hit (web: `hurt()`): −1 life, 1.6 s invulnerability, camera shake, red
 ## burst at the ninja; at 0 lives the run ends with the survival time. The
 ## guard makes overlapping shurikens harmless — only the first hit lands.
@@ -214,13 +277,21 @@ func hurt() -> void:
 	if lives <= 0:
 		state = State.OVER
 		state_changed.emit(state)
-		game_over.emit(elapsed)
+		# web `endRound(false, ...)`: `isBest = score > (best ?? 0)` — strict,
+		# so a first round that scored nothing sets no record worth cheering;
+		# a beaten record persists through the ConfigFile (web:
+		# `saved.set('best', best)` — localStorage).
+		var new_record := score > best
+		if new_record:
+			best = score
+			_save_record()
+		game_over.emit(elapsed, fragments_taken, best, new_record)
 
 
 ## Instantiates a one-shot particle burst under `parent`, fires it and returns
 ## it; `fire()` self-frees the node once the burst is over. The single home for
-## the instantiate → add_child → fire shape (hit bursts, spawn poofs, despawn
-## and era-dissolve poofs).
+## the instantiate → add_child → fire shape (hit bursts, spawn poofs, pickup
+## bursts, despawn and era-dissolve poofs).
 func spawn_burst(parent: Node, at: Vector3, color: Color, count: int, speed: float) -> GPUParticles3D:
 	var burst := BURST_SCENE.instantiate() as GPUParticles3D
 	parent.add_child(burst)
@@ -245,6 +316,13 @@ func start_run() -> void:
 	# the cycle at ÉPOCA FEUDAL.
 	era_index = 0
 	era_timer = ERA_SECONDS
+	# web `reset()`: `score = 0; streak = 0; streakTimer = 0; shardsTaken = 0`
+	# — the scoring slate is wiped; the record survives (web: `best` is never
+	# reset by `reset()`).
+	score = 0.0
+	streak = 0
+	streak_timer = 0.0
+	fragments_taken = 0
 	state = State.PLAYING
 	run_started.emit()
 	state_changed.emit(state)
@@ -263,3 +341,29 @@ func _parse_seed() -> int:
 		if arg.begins_with("--seed="):
 			return int(arg.trim_prefix("--seed=")) & 0xFFFFFFFF
 	return -1
+
+
+## Loads the record at boot (web: `best = saved.get('best', null)`). A missing
+## file reads as no record; a malformed file parses key-less (the default
+## 0.0); and a wrong-typed value — junk — is ignored, because `get_value`
+## hands back whatever is stored whatever the default says (probed on 4.7.2:
+## a stored string returns the string). The web's `saved` swallows storage
+## failures and junk the same way ("storage can fail or hold junk; the game
+## must still run"). An int reads fine (`float(value)` — files from an older
+## build may hold one).
+func _load_record() -> void:
+	var config := ConfigFile.new()
+	if config.load(RECORD_PATH) != OK:
+		return
+	var value: Variant = config.get_value(RECORD_SECTION, RECORD_KEY, 0.0)
+	if value is float or value is int:
+		best = float(value)
+
+
+## Writes the record when a run beats it (web: `saved.set('best', best)`).
+## Loads first so any future keys in the file survive the write.
+func _save_record() -> void:
+	var config := ConfigFile.new()
+	config.load(RECORD_PATH)
+	config.set_value(RECORD_SECTION, RECORD_KEY, best)
+	config.save(RECORD_PATH)

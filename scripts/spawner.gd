@@ -1,5 +1,6 @@
 extends Node3D
-## Spawner (ticket 04) — the run's threat director.
+## Spawner (tickets 04–08) — the run's threat director, plus the fragment
+## timer.
 ##
 ## Rules copied 1:1 from the web reference (`update()`, `spawnEnemy()`,
 ## `edgePoint()`): difficulty `d = min(1, elapsed/100)`; spawn interval
@@ -19,11 +20,20 @@ extends Node3D
 ## AÑO 3026's drones here — plus the bullets they fire (web: `fireBullet()`,
 ## launched on the drone's `shot` signal) — and joins the era-shift field clear
 ## (the web clears `bullets` there too, without a burst).
+##
+## Ticket 08 adds the fragment timer here (docs/03: "spawn and fragment
+## timers"): every 3.2 s — after a 2 s opening — up to 3 fragments in the
+## field, at a random spot > 3 u from the ninja (web: `spawnShard()`). The
+## timer multiplies `Run.world_scale` like the enemy timer — the ticket-05
+## parity call ("spawn timers" scale with the slip). The era shift does NOT
+## touch the fragments (web: `nextEra()` clears enemies and bullets only), and
+## a retry clears them silently (web: `reset()` removes the shard meshes).
 
 const SHURIKEN_SCENE := preload("res://scenes/shuriken.tscn")
 const CHASER_SCENE := preload("res://scenes/chaser.tscn")
 const DRONE_SCENE := preload("res://scenes/drone.tscn")
 const BULLET_SCENE := preload("res://scenes/bullet.tscn")
+const FRAGMENT_SCENE := preload("res://scenes/pickup.tscn")
 
 const GRACE_SECONDS := 2.2 ## web: `reset()` sets `spawnTimer = 2.2`.
 const ENEMY_CAP := 14 ## web: `if (enemies.length < 14) spawnEnemy()`.
@@ -47,12 +57,30 @@ const DRONE_POOF_COLOR := Color(0.0578, 0.3372, 0.4072) ## cyan #449dab, linear.
 const SPAWN_POOF_COUNT := 8 ## web: `burst(..., 8, 3)` on spawn.
 const SPAWN_POOF_SPEED := 3.0 ## web: the 3 in that same burst() call.
 
+## Fragments (ticket 08), copied 1:1 from the web reference (`update()`'s
+## shardTimer block and `spawnShard()`): spawn every 3.2 s after a 2 s opening,
+## max 3 in field (the timer resets whether or not the cap blocked — same rule
+## as the enemies), at a random point in ±(ARENA − 1.5) at least 3 u from the
+## ninja (up to 20 draws — the last one stands), y = 0.9.
+const FRAGMENT_INTERVAL := 3.2 ## web: `shardTimer = 3.2`.
+const FRAGMENT_FIRST := 2.0 ## web: `reset()` sets `shardTimer = 2` — the first fragment beats the first shuriken (2.2 s grace).
+const FRAGMENT_CAP := 3 ## web: `if (shards.length < 3) spawnShard()`.
+const FRAGMENT_SPAN := ARENA_HALF - 1.5 ## web: `(random() * 2 - 1) * (ARENA - 1.5)` — ±7.5.
+const FRAGMENT_MIN_DIST_SQUARED := 9.0 ## web: the retry condition `... < 9` — spots closer than 3 u are redrawn.
+const FRAGMENT_MAX_TRIES := 20 ## web: `tries < 20` — after 20 draws the last spot stands, however close.
+const FRAGMENT_PHASE_SCALE := 6.28 ## web: `phase: random() * 6.28` (the bob offset).
+const FRAGMENT_Y := 0.9 ## web: `m.position.set(x, 0.9, z)`.
+
 var _spawn_timer := GRACE_SECONDS
 var _enemies: Array[Node3D] = []
 ## The drone bullets in flight (web: the separate `bullets` array) — NOT
 ## enemies: they don't count toward ENEMY_CAP, and the era shift clears them
 ## without a burst (web: `nextEra()`).
 var _bullets: Array[Node3D] = []
+## The fragments in field (web: the separate `shards` array) — NOT enemies:
+## they don't count toward ENEMY_CAP, and the era shift leaves them alone.
+var _fragment_timer := FRAGMENT_FIRST
+var _fragments: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -63,12 +91,22 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if Run.state != Run.State.PLAYING:
 		return
-	_spawn_timer -= delta * Run.world_scale
-	if _spawn_timer > 0.0:
-		return
-	_spawn_timer = lerpf(1.5, 0.55, Run.difficulty())
-	if _enemies.size() < ENEMY_CAP:
-		_spawn()
+	# Both spawn timers multiply `Run.world_scale` — the ticket-05 parity call
+	# ("spawn timers" scale with the slip; the web itself does not scale them).
+	# The enemy block first, then the fragment block: the web's `update()`
+	# processes the enemy spawn before the shard spawn, and the seeded stream
+	# order must match.
+	var wdt := delta * Run.world_scale
+	_spawn_timer -= wdt
+	if _spawn_timer <= 0.0:
+		_spawn_timer = lerpf(1.5, 0.55, Run.difficulty())
+		if _enemies.size() < ENEMY_CAP:
+			_spawn()
+	_fragment_timer -= wdt
+	if _fragment_timer <= 0.0:
+		_fragment_timer = FRAGMENT_INTERVAL
+		if _fragments.size() < FRAGMENT_CAP:
+			_spawn_fragment()
 
 
 ## The threat spawn (web: `spawnEnemy()`), kind picked by the run's era
@@ -202,6 +240,50 @@ func _aim_at_player(origin: Vector3) -> Vector3:
 	return dir.rotated(Vector3.UP, spread) * ((4.8 + d * 2.7) * early)
 
 
+## One time fragment (web: `spawnShard()`): a random arena spot at least 3 u
+## from the ninja, y = 0.9, with the bob phase drawn from the run's RNG. The
+## position draws happen inside the retry loop and the phase draw comes AFTER
+## them — the web's stream order, kept so `--seed=N` reproduces a run. No
+## spawn poof: the web's `spawnShard()` is visually silent (its shimmer cue
+## `sound(1560, 0.12, 'sine', 2080, 0.05)` arrives with ticket 10).
+func _spawn_fragment() -> void:
+	var origin := _fragment_point()
+	var fragment := FRAGMENT_SCENE.instantiate() as Node3D
+	fragment.despawned.connect(_on_fragment_despawned.bind(fragment))
+	_fragments.append(fragment)
+	add_child(fragment)
+	# global_position needs the tree, so it is set after add_child — still the
+	# same frame, before any physics tick sees the fragment.
+	fragment.global_position = origin
+	fragment.phase = Run.rng.randf() * FRAGMENT_PHASE_SCALE
+
+
+## web: `spawnShard()`'s position loop — two RNG draws per try (x, then z),
+## inside ±(ARENA − 1.5), retried while the xz distance to the ninja is under
+## 3 u (squared < 9), at most 20 tries (the web's `do { ... } while (tries < 20
+## && dist² < 9)` — after the 20th draw the last spot stands, however close).
+## Without a player in the tree the first draw stands.
+func _fragment_point() -> Vector3:
+	var px := 0.0
+	var pz := 0.0
+	var player := Run.player_node()
+	if player != null:
+		px = player.global_position.x
+		pz = player.global_position.z
+	var x := 0.0
+	var z := 0.0
+	var tries := 0
+	while tries < FRAGMENT_MAX_TRIES:
+		x = (Run.rng.randf() * 2.0 - 1.0) * FRAGMENT_SPAN
+		z = (Run.rng.randf() * 2.0 - 1.0) * FRAGMENT_SPAN
+		tries += 1
+		var dx := x - px
+		var dz := z - pz
+		if dx * dx + dz * dz >= FRAGMENT_MIN_DIST_SQUARED:
+			break
+	return Vector3(x, FRAGMENT_Y, z)
+
+
 func _on_enemy_despawned(enemy: Node3D) -> void:
 	_enemies.erase(enemy)
 
@@ -210,9 +292,14 @@ func _on_bullet_despawned(bullet: Node3D) -> void:
 	_bullets.erase(bullet)
 
 
+func _on_fragment_despawned(fragment: Node3D) -> void:
+	_fragments.erase(fragment)
+
+
 ## A fresh run (retry): clear the field — enemies AND bullets (web: `reset()`
-## removes the bullet meshes alongside the enemies, without a burst) — and
-## restart the grace period.
+## removes the bullet meshes alongside the enemies, without a burst) AND the
+## fragments (web: `reset()` removes the shard meshes too, silently) — and
+## restart both opening timers (enemy grace 2.2 s, fragment opening 2 s).
 func _on_run_started() -> void:
 	for enemy in _enemies:
 		enemy.queue_free()
@@ -220,16 +307,20 @@ func _on_run_started() -> void:
 	for bullet in _bullets:
 		bullet.queue_free()
 	_bullets.clear()
+	for fragment in _fragments:
+		fragment.queue_free()
+	_fragments.clear()
 	_spawn_timer = GRACE_SECONDS
+	_fragment_timer = FRAGMENT_FIRST
 
 
 ## The timeline shift (web: `nextEra()`'s enemy loop): every current enemy
 ## dissolves with its era-colored 10/4 burst — the same burst its natural
 ## despawn fires — and every bullet in flight is cleared WITHOUT a burst (web:
-## `for (const b of bullets) scene.remove(b.mesh);` — the ticket-06 note
-## reserved this seam; the projectiles join it in ticket 07). The duplicates
-## guard the `_enemies.erase()` / `_bullets.erase()` the `despawned` signals
-## trigger synchronously.
+## `for (const b of bullets) scene.remove(b.mesh);`). The fragments stay: the
+## web's `nextEra()` touches `enemies` and `bullets` only — `shards` survives
+## the era shift untouched. The duplicates guard the `_enemies.erase()` /
+## `_bullets.erase()` the `despawned` signals trigger synchronously.
 func _on_era_changed(_era_index: int) -> void:
 	for enemy in _enemies.duplicate():
 		enemy.dissolve()
