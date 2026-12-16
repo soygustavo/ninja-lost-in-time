@@ -10,7 +10,9 @@
 ; and slip_overlay.tscn. `mouse_filter IGNORE` keeps every click and
 ; (ticket 11's) tap falling through, like the web's pointer-events: none.
 ; The script fades modulate:a over the web's 0.5 s transition and holds the
-; sign until its 2200 ms timeout.
+; sign until its 2200 ms timeout. `offset_bottom` is the 28 px line box with
+; headroom; the Label stays one line (the web div wraps) — a narrow-landscape
+; overflow check belongs to ticket 13's device pass.
 
 [ext_resource type="Script" path="res://scripts/era_banner.gd" id="1_banner"]
 

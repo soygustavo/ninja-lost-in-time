@@ -11,4 +11,9 @@
 - [ ] Static Spanish "Privacidad" line (credits or pause menu) stating the game collects no personal data — no web link inside the game.
 - [ ] Pause reachable (keyboard for dev; the Android back button arrives in ticket 11); continuar resumes the run, salir exits to the title.
 
+Note (ticket 06 review): the port boots straight into PLAYING without a
+`start_run()`, so the first round shows no "LA LÍNEA TEMPORAL SE ROMPE" sign
+(the web's `reset()` shows it at load); retries do. The title screen
+transitioning through `start_run()` restores it — verify it fires there.
+
 **Sources:** spec (HUD, screens, Privacy in-app element); handoff §1 (Texto de pantallas), F4.

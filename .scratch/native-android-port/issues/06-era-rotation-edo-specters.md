@@ -65,7 +65,8 @@ throwaway 70-assertion checker driving the real scene plus windowed screenshots
   beyond the ticket's checklist — `LA LÍNEA TEMPORAL SE ROMPE` on
   `run_started` (the web's `reset()` shows it before every round; flagged
   here). Joins `main.tscn` BEFORE SlipOverlay: the web DOM order is
-  hud < era-banner < slipfx < screens, so the vignette paints over the sign.
+  hud < slip-wrap < era-banner < slipfx < screens, so the vignette paints
+  over the sign.
   The web's 8 px letter-spacing and 26 px glow have no Label equivalent (noted
   in the scene header).
 - **Verification:** headless import clean; the checker drove the real scene —
