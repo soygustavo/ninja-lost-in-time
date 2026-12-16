@@ -84,5 +84,7 @@
   opens pause, never exiting a run. Android fullscreen (`window_set_mode`) is the immersive
   "no system gestures in the play area" contract. `window/stretch` canvas_items + expand keeps
   the thresholds and the UI scaled on high-DPI phones — input coords arrive in stretched
-  viewport space (viewport.cpp `_make_input_local`).
+  viewport space (viewport.cpp `_make_input_local`). The design resolution is portrait
+  `720×1280` (ticket 17, spec revision 2026-12-16), so on the proof phone the stretch is 1:1 and
+  the touch thresholds and HUD labels keep the pixel sizes the device passes verified.
 - **RNG**: every spawn uses the run's RNG (determinism for seeded tests).

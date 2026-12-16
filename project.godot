@@ -30,9 +30,17 @@ Touch="*res://scripts/touch.gd"
 
 [display]
 
-window/size/viewport_width=1280
-window/size/viewport_height=720
-window/handheld/orientation=4
+; Portrait-only design resolution (ticket 17, spec revision 2026-12-16): the tall
+; aspect is the design space. On the 720-px-wide proof phone the canvas_items
+; stretch then keeps a 1:1 scale, so the HUD renders at the sizes the device
+; passes verified (the old 1280x720 landscape design shrank every label to 56 %).
+window/size/viewport_width=720
+window/size/viewport_height=1280
+; Portrait lock (ticket 17): Portrait -> merged manifest
+; android:screenOrientation="portrait" (int 1); the app never rotates to landscape
+; when the device is rotated during play. The toolchain proof's `4` (Sensor
+; Landscape -> manifest 11) is superseded by the spec revision.
+window/handheld/orientation=1
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

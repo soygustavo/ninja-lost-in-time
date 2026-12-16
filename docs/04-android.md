@@ -12,9 +12,14 @@
 - Debug keystore: **Godot's auto-generated debug keystore**
   (`~/.local/share/godot/keystores/debug.keystore`, storepass `android`, created by the editor via
   keytool). No preset keystore config is needed for debug exports.
-- Orientation: **landscape** via `display/window/handheld/orientation`. This project uses the
-  value proven end-to-end on the device: `4` (Sensor Landscape → manifest
-  `android:screenOrientation="11"`, device renders landscape 1600×720).
+- Orientation: **portrait-only** via `display/window/handheld/orientation` — the spec revision
+  of 2026-12-16 supersedes the handoff doc's landscape decision (ticket 17). This project uses
+  `1` (Portrait → merged manifest `android:screenOrientation="portrait"`, int 1): the app never
+  rotates to landscape when the device is rotated during play. The design resolution is the
+  matching portrait `720×1280` (`window/size/viewport_*`), so on the 720-px-wide proof phone the
+  canvas_items stretch stays 1:1 and the HUD keeps the sizes the device passes verified. (The
+  toolchain proof ran `4`, Sensor Landscape → manifest 11, device rendering landscape 1600×720 —
+  superseded.)
 - Package: **`com.apps77g.chrononinja`** (decided 2026-12-15; replaces the never-published
   `dev.omarchy.chrononinja`, permanent from first publication).
 - **No special permissions** (all permission options off).
@@ -52,8 +57,11 @@
    ETC2/ASTC on in `project.godot`; icon at `assets/icon.png` (512×512, rendered from the web
    game's `icon.svg` with `rsvg-convert`).
 6. **Orientation enum** (`display/window/handheld/orientation`): `0 Landscape, 1 Portrait,
-   2 Reverse Landscape, 3 Reverse Portrait, 4 Sensor Landscape, 5 Sensor Portrait, 6 Sensor`.
-   This project uses `4` (proven; see above).
+   2 Reverse Landscape, 3 Reverse Portrait, 4 Sensor Landscape, 5 Sensor Portrait, 6 Sensor`
+   (4.7.2-stable `servers/display/display_server_enums.h`; the gradle exporter maps each to its
+   manifest int in `platform/android/export/gradle_export_util.cpp` — Portrait → 1, Sensor
+   Landscape → 11). This project uses `1` (Portrait; spec revision 2026-12-16 — see above); the
+   toolchain proof used `4`.
 
 ## The proven commands (copy-paste, adapted from the finding)
 
