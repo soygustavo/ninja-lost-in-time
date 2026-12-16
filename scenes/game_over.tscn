@@ -71,9 +71,11 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
 theme_override_font_sizes/font_size = 64
 ; Portrait lock (ticket 17): the 64 px title is ~730 px wide — wider than the
-; 720 px portrait design — so it wraps at word boundaries instead of clipping
-; off both screen edges (the other three screen titles fit one line at 720).
-autowrap_mode = 1
+; 720 px portrait design — so it wraps instead of clipping off both screen
+; edges (the other three screen titles fit one line at 720). WORD_SMART (3),
+; the same mode as title.tscn's objective: breaks at word boundaries, splitting
+; a long word only as a last resort.
+autowrap_mode = 3
 text = "EL TIEMPO TE ATRAPÓ"
 horizontal_alignment = 1
 
