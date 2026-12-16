@@ -1,15 +1,17 @@
 extends Node
-## Run state autoload (tickets 04–05) — the run's brain.
+## Run state autoload (tickets 04–06) — the run's brain.
 ##
 ## Owns the state machine (title/playing/paused/over), elapsed time, lives,
-## the time-slip machine and the seeded RNG every spawn draws from. Rules
-## copied 1:1 from the web reference (`hurt()`, `startSlip()`, `reset()`,
-## `difficulty()`): 3 lives; a hit = −1 life + 1.6 s blinking invulnerability +
-## camera shake 0.5 + red burst; at 0 lives the run ends carrying the survival
-## time; the slip slows the world to 30 % for 2.4 s on an 8 s reload (from
-## activation — the web starts the cooldown at activation, overlapping the
-## slip) with no invulnerability granted. Score/best (ticket 08) and the era
-## (ticket 06) will join here as stable anchors.
+## the time-slip machine, the era cycle and the seeded RNG every spawn draws
+## from. Rules copied 1:1 from the web reference (`hurt()`, `startSlip()`,
+## `nextEra()`, `reset()`, `difficulty()`): 3 lives; a hit = −1 life + 1.6 s
+## blinking invulnerability + camera shake 0.5 + red burst; at 0 lives the run
+## ends carrying the survival time; the slip slows the world to 30 % for 2.4 s
+## on an 8 s reload (from activation — the web starts the cooldown at
+## activation, overlapping the slip) with no invulnerability granted; the era
+## cycle advances every 22 s (real delta — the era clock is never slowed by a
+## slip) and `start_run()` restarts it at the first era. Score/best (ticket 08)
+## will join here as a stable anchor.
 ##
 ## Seed: `--seed=N` on the command line makes a run reproducible (web:
 ## `#seed=N`). Godot splits the command line into engine args (before `--`)
@@ -28,6 +30,7 @@ signal run_started()
 signal game_over(survived_seconds: float)
 signal slip_started() ## The slip began — the vignette (slip_overlay.gd) fades in; ticket 10 wires the pitch-down cue.
 signal slip_ended() ## The slip ran out — the vignette fades out; ticket 10 wires the pitch-up cue.
+signal era_changed(era_index: int) ## The timeline shifted (ticket 06) — the spawner dissolves the field, the banner (era_banner.gd) signs the new era; ticket 09's HUD era tag and ticket 10's chord watch it too.
 
 enum State { TITLE, PLAYING, PAUSED, OVER }
 ## The slip's state for the HUD (ticket 09) — the web meter ternary:
@@ -48,6 +51,16 @@ const SLIP_RING_COLOR := Color(0.1946, 0.3613, 0.9301) ## accent #7aa2f7 in line
 const SLIP_RING_COUNT := 20 ## web: burst(player.position, PALETTE.accent, 20, 5).
 const SLIP_RING_SPEED := 5.0 ## web: the 5 in that same burst() call.
 
+const ERA_SECONDS := 22.0 ## web: `ERA_SECONDS = 22` — each era lasts 22 s before the timeline shifts.
+## The era cycle (web: `ERAS`), in rotation order. Keyed entries like
+## arena.gd's RINGS — name and kind self-describing at every use site. The
+## cycle holds the eras implemented so far; ticket 07 appends AÑO 3026
+## (drones + bullets) to complete it.
+const ERAS := [
+	{"name": "ÉPOCA FEUDAL", "kind": &"shuriken"},
+	{"name": "EDÔ SOMBRÍO", "kind": &"chaser"},
+]
+
 const BURST_SCENE := preload("res://scenes/burst.tscn")
 
 ## The state machine. Starts PLAYING — the title screen arrives in ticket 09;
@@ -67,6 +80,12 @@ var world_scale := 1.0
 ## them for its meter fill; `slip_state()` maps them to READY/ACTIVE/RELOADING.
 var slip_time := 0.0
 var slip_cd := 0.0
+## The era cycle (ticket 06): index into ERAS and seconds left in the current
+## era. The clock ticks on REAL delta (web: `eraTimer -= dt` in `update()` —
+## the rotation is never slowed by a slip, unlike the spawn timer) and only
+## while PLAYING; `start_run()` restarts it at the first era (web: `reset()`).
+var era_index := 0
+var era_timer := ERA_SECONDS
 ## The seed in use (−1 when the run randomized), kept for tests and debug.
 var run_seed := -1
 ## The run's RNG — every spawn draws from this, so seeds reproduce runs.
@@ -99,6 +118,32 @@ func _process(delta: float) -> void:
 			slip_ended.emit()
 	slip_cd = maxf(0.0, slip_cd - delta)
 	invincible = maxf(0.0, invincible - delta)
+	# Era rotation (web: `eraTimer -= dt` in `update()` — real delta: the era
+	# clock is never slowed by a slip, unlike the spawn timer).
+	era_timer -= delta
+	if era_timer <= 0.0:
+		_next_era()
+
+
+## The timeline shift (web: `nextEra()`): advance the cycle, re-arm the 22 s
+## clock and announce via `era_changed` — the spawner dissolves the field (web:
+## the enemy loop bursts every enemy in its era color) and the banner signs the
+## new era. The web's 330/415/494→622 Hz chord arrives with ticket 10.
+func _next_era() -> void:
+	era_index = (era_index + 1) % ERAS.size()
+	era_timer = ERA_SECONDS
+	era_changed.emit(era_index)
+
+
+## The current era's display name — the banner sign and ticket 09's HUD era
+## tag read it.
+func era_name() -> String:
+	return ERAS[era_index].name
+
+
+## The current era's enemy kind — the spawner picks the scene it spawns.
+func era_kind() -> StringName:
+	return ERAS[era_index].kind
 
 
 ## d = min(1, elapsed/100) (web: `difficulty()`), read by the spawner and the
@@ -174,7 +219,8 @@ func hurt() -> void:
 
 ## Instantiates a one-shot particle burst under `parent`, fires it and returns
 ## it; `fire()` self-frees the node once the burst is over. The single home for
-## the instantiate → add_child → fire shape (hit burst, spawn and despawn poofs).
+## the instantiate → add_child → fire shape (hit bursts, spawn poofs, despawn
+## and era-dissolve poofs).
 func spawn_burst(parent: Node, at: Vector3, color: Color, count: int, speed: float) -> GPUParticles3D:
 	var burst := BURST_SCENE.instantiate() as GPUParticles3D
 	parent.add_child(burst)
@@ -183,10 +229,9 @@ func spawn_burst(parent: Node, at: Vector3, color: Color, count: int, speed: flo
 
 
 ## (Re)starts a run — the game-over retry, and the anchor ticket 09's title
-## screen will call too. Resets the run state here; the spawner and the player
-## listen for `run_started` and reset themselves. The RNG stream continues
-## (web parity: `reset()` never re-seeds), and era timers (ticket 06) will
-## hook `run_started` the same way.
+## screen will call too. Resets the run state here; the spawner, the player,
+## the slip overlay and the era banner listen for `run_started` and reset
+## themselves. The RNG stream continues (web parity: `reset()` never re-seeds).
 func start_run() -> void:
 	elapsed = 0.0
 	lives = START_LIVES
@@ -196,6 +241,10 @@ func start_run() -> void:
 	slip_time = 0.0
 	slip_cd = 0.0
 	world_scale = 1.0
+	# web `reset()`: `eraIndex = 0; eraTimer = ERA_SECONDS;` — a retry restarts
+	# the cycle at ÉPOCA FEUDAL.
+	era_index = 0
+	era_timer = ERA_SECONDS
 	state = State.PLAYING
 	run_started.emit()
 	state_changed.emit(state)

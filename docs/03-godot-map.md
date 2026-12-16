@@ -30,6 +30,13 @@
   `TextureRect` (transparent center → accent 30 % at the corners; the web's `#slipfx`),
   faded over 0.3 s by `Run.slip_started`/`slip_ended`/`run_started`, `mouse_filter IGNORE`
   so taps fall through. Sits between gameplay and the screens.
+- **Era banner (`era_banner.gd` + `era_banner.tscn`)**: the web's `#era-banner` announcement —
+  a full-width Label whose top edge sits at 15 % of the viewport height (the web's `top: 15%`),
+  accent text, `mouse_filter IGNORE`. Shows "LA LÍNEA TEMPORAL CAMBIA · <name>" on
+  `Run.era_changed` and "LA LÍNEA TEMPORAL SE ROMPE" on `run_started` (the web's `reset()`
+  sign before every round), fading in over the web's 0.5 s, holding until its 2.2 s timeout,
+  then fading out. It joins `main.tscn` **before** SlipOverlay — the web DOM order is
+  hud < era-banner < slipfx < screens, so the vignette paints over the sign.
 - **Screens** as `Control` panels (title/pause/end/help) with the texts of
   [01-rules.md](01-rules.md), added after `SlipOverlay` so they paint above it.
 - **Vortex**: 3 point-rings on the ground orbiting (speeds +0.1, −0.16, +0.24; 110/80/50 points)

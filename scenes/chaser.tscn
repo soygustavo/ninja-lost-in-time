@@ -1,0 +1,86 @@
+[gd_scene load_steps=9 format=3]
+
+; The chaser rig (ticket 06), mirrored 1:1 from the web reference's
+; proto.chaser(): a cone body (ConeGeometry(0.5, 1.25, 12) at y 0.72), a sphere
+; head (SphereGeometry(0.24, 14, 12) at y 1.5) and a cone hat
+; (ConeGeometry(0.42, 0.28, 12) at y 1.72) in the muted cloth material, plus
+; two visor eyes (SphereGeometry(0.05, 8, 8)) at (±0.09, 1.52, 0.2). Godot has
+; no cone primitive — the web's ConeGeometry (a cylinder with radiusTop 0)
+; maps to a CylinderMesh with top_radius 0, the same geometry. The body
+; and head material is the web's C.chaser: magenta mixed 20 % toward black in
+; linear space (three.js color-managed lerp — the same convention as the
+; player's visor), emissive magenta at 0.55, roughness 0.6. Colors are the
+; fixed dark palette in linear space (docs/01-rules.md, Colors); the hat cloth
+; and visor literals are the player rig's (hand-copied per the ticket-03 note;
+; ticket 12 hoists them into shared resources).
+
+[ext_resource type="Script" path="res://scripts/chaser.gd" id="1_chaser"]
+
+[sub_resource type="StandardMaterial3D" id="MatChaser"]
+albedo_color = Color(0.3343, 0.2164, 0.633, 1)
+roughness = 0.6
+emission_enabled = true
+emission = Color(0.4179, 0.2705, 0.7913, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="StandardMaterial3D" id="MatCloth"]
+albedo_color = Color(0.0529, 0.0648, 0.1384, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="MatVisor"]
+albedo_color = Color(0.7587, 0.7759, 0.869, 1)
+emission_enabled = true
+emission = Color(0.7587, 0.7759, 0.869, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="CylinderMesh" id="MeshBody"]
+top_radius = 0.0
+bottom_radius = 0.5
+height = 1.25
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="MeshHead"]
+radius = 0.24
+height = 0.48
+radial_segments = 14
+rings = 12
+
+[sub_resource type="CylinderMesh" id="MeshHat"]
+top_radius = 0.0
+bottom_radius = 0.42
+height = 0.28
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="MeshEye"]
+radius = 0.05
+height = 0.1
+radial_segments = 8
+rings = 8
+
+[node name="Chaser" type="Node3D"]
+script = ExtResource("1_chaser")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+mesh = SubResource("MeshBody")
+material_override = SubResource("MatChaser")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("MeshHead")
+material_override = SubResource("MatChaser")
+
+[node name="Hat" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 0)
+mesh = SubResource("MeshHat")
+material_override = SubResource("MatCloth")
+
+[node name="EyeL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.09, 1.52, 0.2)
+mesh = SubResource("MeshEye")
+material_override = SubResource("MatVisor")
+
+[node name="EyeR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, 1.52, 0.2)
+mesh = SubResource("MeshEye")
+material_override = SubResource("MatVisor")

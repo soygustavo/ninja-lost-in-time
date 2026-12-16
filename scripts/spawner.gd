@@ -13,17 +13,26 @@ extends Node3D
 ## but the approved spec lists spawn timers, so the slip slows spawns too
 ## (flagged in the ticket-04 resolution, decided in the ticket-05 one).
 ##
-## ÉPOCA FEUDAL spawns shurikens; ticket 06's era rotation will pick the enemy
-## kind from the run's era in `_spawn()`.
+## The enemy kind follows the run's era (ticket 06): ÉPOCA FEUDAL throws
+## shurikens, EDÔ SOMBRÍO sends samurai specters — and an era shift dissolves
+## the whole field with era-colored bursts (web: `nextEra()`). Ticket 07 adds
+## AÑO 3026's drones here.
 
 const SHURIKEN_SCENE := preload("res://scenes/shuriken.tscn")
+const CHASER_SCENE := preload("res://scenes/chaser.tscn")
 
 const GRACE_SECONDS := 2.2 ## web: `reset()` sets `spawnTimer = 2.2`.
 const ENEMY_CAP := 14 ## web: `if (enemies.length < 14) spawnEnemy()`.
 const ARENA_HALF := 9.0 ## Arena half-width (`ARENA` in the web reference).
 const EDGE_RADIUS := ARENA_HALF + 1.5 ## web: `edgePoint()` spawns on the r = ARENA + 1.5 ring.
 const SHURIKEN_Y := 0.9 ## web: shuriken flight altitude.
-const POOF_COLOR := Color(0.3967, 0.4397, 0.6724) ## foreground #a9b1d6, linear (eraColor of a shuriken).
+const CHASER_SPEED_BASE := 2.3 ## web: chaser `speed: 2.3 + d * 1.6` (captured at spawn).
+const CHASER_SPEED_PER_D := 1.6 ## web: the difficulty term of that same speed.
+const CHASER_PHASE_SCALE := 6.28 ## web: chaser `phase: random() * 6.28` (bob offset).
+## Spawn-poof colors (web: `burst(e.mesh.position, eraColor(kind), 8, 3)` —
+## the era color of the kind being spawned).
+const SHURIKEN_POOF_COLOR := Color(0.3967, 0.4397, 0.6724) ## foreground #a9b1d6, linear.
+const CHASER_POOF_COLOR := Color(0.4179, 0.2705, 0.7913) ## magenta #ad8ee6, linear.
 const SPAWN_POOF_COUNT := 8 ## web: `burst(..., 8, 3)` on spawn.
 const SPAWN_POOF_SPEED := 3.0 ## web: the 3 in that same burst() call.
 
@@ -33,6 +42,7 @@ var _enemies: Array[Node3D] = []
 
 func _ready() -> void:
 	Run.run_started.connect(_on_run_started)
+	Run.era_changed.connect(_on_era_changed)
 
 
 func _process(delta: float) -> void:
@@ -46,8 +56,19 @@ func _process(delta: float) -> void:
 		_spawn()
 
 
-## The threat spawn (web: `spawnEnemy()`); today it is always a shuriken.
+## The threat spawn (web: `spawnEnemy()`), kind picked by the run's era
+## (ticket 06).
 func _spawn() -> void:
+	match Run.era_kind():
+		&"chaser":
+			_spawn_chaser()
+		_:
+			_spawn_shuriken()
+
+
+## ÉPOCA FEUDAL's shurikens (web: `spawnEnemy()`'s shuriken branch): from the
+## edge ring at flight altitude, aimed at the player's spawn-time position.
+func _spawn_shuriken() -> void:
 	var origin := _edge_point()
 	var shuriken := SHURIKEN_SCENE.instantiate() as Node3D
 	shuriken.despawned.connect(_on_enemy_despawned.bind(shuriken))
@@ -57,7 +78,24 @@ func _spawn() -> void:
 	# same frame, before any physics tick sees the enemy.
 	shuriken.global_position = Vector3(origin.x, SHURIKEN_Y, origin.z)
 	shuriken.velocity = _aim_at_player(origin)
-	_spawn_poof(shuriken.global_position)
+	_spawn_poof(shuriken.global_position, SHURIKEN_POOF_COLOR)
+
+
+## EDÔ SOMBRÍO's specters (web: `spawnEnemy()`'s chaser branch): from the edge
+## ring at ground level, no launch velocity (the homing accelerates them from
+## rest), with the spawn-time speed and a bob phase drawn from the run's RNG —
+## the phase draw keeps the stream order after the edge point's two draws
+## (web: `speed: 2.3 + d * 1.6, phase: random() * 6.28`).
+func _spawn_chaser() -> void:
+	var origin := _edge_point()
+	var chaser := CHASER_SCENE.instantiate() as Node3D
+	chaser.despawned.connect(_on_enemy_despawned.bind(chaser))
+	_enemies.append(chaser)
+	add_child(chaser)
+	chaser.global_position = Vector3(origin.x, 0.0, origin.z)
+	chaser.speed = CHASER_SPEED_BASE + CHASER_SPEED_PER_D * Run.difficulty()
+	chaser.phase = Run.rng.randf() * CHASER_PHASE_SCALE
+	_spawn_poof(chaser.global_position, CHASER_POOF_COLOR)
 
 
 ## web: `edgePoint()` — a random side, a random point along it (±(ARENA − 1)),
@@ -106,5 +144,15 @@ func _on_run_started() -> void:
 	_spawn_timer = GRACE_SECONDS
 
 
-func _spawn_poof(at: Vector3) -> void:
-	Run.spawn_burst(self, at, POOF_COLOR, SPAWN_POOF_COUNT, SPAWN_POOF_SPEED)
+## The timeline shift (web: `nextEra()`'s enemy loop): every current enemy
+## dissolves with its era-colored 10/4 burst — the same burst its natural
+## despawn fires. The duplicate guards the `_enemies.erase()` the `despawned`
+## signal triggers synchronously. (The web also clears `bullets` here, without
+## a burst — projectiles arrive with ticket 07, which joins them here.)
+func _on_era_changed(_era_index: int) -> void:
+	for enemy in _enemies.duplicate():
+		enemy.dissolve()
+
+
+func _spawn_poof(at: Vector3, color: Color) -> void:
+	Run.spawn_burst(self, at, color, SPAWN_POOF_COUNT, SPAWN_POOF_SPEED)

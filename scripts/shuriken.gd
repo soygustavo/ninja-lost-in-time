@@ -43,7 +43,7 @@ func _physics_process(delta: float) -> void:
 	position += velocity * wdt
 	rotation.y += SPIN_RADS * wdt
 	if life <= 0.0 or absf(position.x) > DESPAWN_LIMIT or absf(position.z) > DESPAWN_LIMIT:
-		_despawn()
+		dissolve()
 		return
 	# Contact damage — only while vulnerable (web: the contact loop runs only
 	# when `invincible <= 0`), and only against the run's ninja.
@@ -55,14 +55,17 @@ func _physics_process(delta: float) -> void:
 	var dx := position.x - player.position.x
 	var dz := position.z - player.position.z
 	if dx * dx + dz * dz < HIT_DISTANCE_SQUARED:
-		_despawn()
+		dissolve()
 		Run.hurt()
 
 
-## Poof burst (web: foreground 10-particle burst on despawn/hit), then hand
-## back to the spawner and free. The burst is added to THIS node's parent (the
-## spawner), never to this node — a child would die with the shuriken.
-func _despawn() -> void:
+## Dissolves this enemy: the era-colored 10/4 poof (web: the burst every
+## removal path fires — life expiry, the arena edge, contact, and the era
+## shift), then hand back to the spawner and free. The burst is added to THIS
+## node's parent (the spawner), never to this node — a child would die with
+## the shuriken. Public so the spawner can dissolve the whole field on an era
+## shift (web: `nextEra()` bursts every enemy in its era color).
+func dissolve() -> void:
 	Run.spawn_burst(get_parent(), global_position, POOF_COLOR, POOF_COUNT, POOF_SPEED)
 	despawned.emit()
 	queue_free()

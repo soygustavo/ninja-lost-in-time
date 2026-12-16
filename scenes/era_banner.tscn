@@ -1,0 +1,30 @@
+[gd_scene load_steps=2 format=3]
+
+; Era announcement banner (ticket 06), mirrored from the web reference's
+; `#era-banner`: full-width, its top edge at 15 % of the viewport (the web's
+; `top: 15%`), centered accent text at 28 px, hidden until a sign fires. The
+; web's 8 px letter-spacing and 26 px text-shadow glow have no Label
+; equivalent (no letter-spacing knob; Label shadows take no blur radius) —
+; the accent color carries the sign, and bloom stays a 3D-pass item (ticket
+; 12). UI color is the sRGB literal of accent #7aa2f7, like game_over.tscn
+; and slip_overlay.tscn. `mouse_filter IGNORE` keeps every click and
+; (ticket 11's) tap falling through, like the web's pointer-events: none.
+; The script fades modulate:a over the web's 0.5 s transition and holds the
+; sign until its 2200 ms timeout.
+
+[ext_resource type="Script" path="res://scripts/era_banner.gd" id="1_banner"]
+
+[node name="EraBanner" type="Label"]
+anchors_preset = 0
+anchor_right = 1.0
+anchor_top = 0.15
+anchor_bottom = 0.15
+offset_bottom = 40.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 0
+modulate = Color(1, 1, 1, 0)
+script = ExtResource("1_banner")

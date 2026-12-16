@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 ; Main scene: fixed dark arena + articulated ninja + fixed tilted camera,
 ; keyboard-driven for development (ticket 03), plus the threat loop (ticket
@@ -7,6 +7,9 @@
 ; gameplay and the screens — the web stacks hud < slipfx < screens, so node
 ; order here is gameplay < SlipOverlay < GameOver (Controls paint in tree
 ; order); ticket 09's HUD must join before SlipOverlay to keep that stack.
+; Ticket 06 adds the era announcement banner before SlipOverlay too — the web
+; DOM order is hud < era-banner < slipfx < screens, so the vignette paints
+; over the sign.
 ; WorldEnvironment carries the fixed dark palette (background #1a1b26) and the
 ; web dark theme's ambient: HemisphereLight(white, background, 0.9) — the 0.7
 ; value on the web is the LIGHT theme, which is not decided yet (ticket 12).
@@ -22,6 +25,7 @@
 [ext_resource type="Script" path="res://scripts/spawner.gd" id="4_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/game_over.tscn" id="5_gameover"]
 [ext_resource type="PackedScene" path="res://scenes/slip_overlay.tscn" id="6_slip"]
+[ext_resource type="PackedScene" path="res://scenes/era_banner.tscn" id="7_banner"]
 
 [sub_resource type="Environment" id="EnvMain"]
 background_mode = 1
@@ -53,6 +57,8 @@ far = 200.0
 
 [node name="Spawner" type="Node3D" parent="."]
 script = ExtResource("4_spawner")
+
+[node name="EraBanner" parent="." instance=ExtResource("7_banner")]
 
 [node name="SlipOverlay" parent="." instance=ExtResource("6_slip")]
 
