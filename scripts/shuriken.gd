@@ -22,7 +22,7 @@ const HIT_DISTANCE_SQUARED := 0.8 ## xz-only contact: dx² + dz² < 0.8 (web, r 
 
 ## Poof color: eraColor(shuriken) = foreground #a9b1d6, linear (web: burst on
 ## spawn/despawn/contact uses the era color; shurikens are foreground).
-const POOF_COLOR := Color(0.3967, 0.4397, 0.6724)
+const POOF_COLOR := Pal.FG
 const POOF_COUNT := 10 ## web: burst(..., 10, 4) on despawn and on contact.
 const POOF_SPEED := 4.0 ## web: the 4 in that same burst() call.
 

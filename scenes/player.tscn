@@ -1,12 +1,24 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=19 format=3]
 
 ; The ninja rig (ticket 03), mirrored 1:1 from the web reference's build():
 ; dark cloth, glowing headband + scarf with streaming ribbons, light visor,
-; katana on the back. Local coordinates are the web reference's; the root is
-; scaled 1.45 so the rig stands ~3.2 u tall (handoff §1, Jugador). Colors are
-; the fixed dark palette in linear space (docs/01-rules.md, Colors). Limb and
-; ribbon pivots are Node3D parents so the scripts can swing them from the hip /
-; shoulder / headband like the web reference's translated geometries.
+; katana on the back. Local coordinates are the web reference's; the Rig node
+; carries the 1.45 scale so the rig stands ~3.2 u tall (handoff §1, Jugador).
+; Colors are the fixed dark palette in linear space (docs/01-rules.md, Colors;
+; scripts/palette.gd is the source of truth). Limb and ribbon pivots are
+; Node3D parents so the scripts can swing them from the hip / shoulder /
+; headband like the web reference's translated geometries.
+;
+; Ticket 12 splits the scene the way the web does: the Rig (scaled, bobs with
+; the run, blinks while invincible) holds the meshes, and the two scene-level
+; follow-alongs sit beside it on the unscaled root — the Aura ground ring
+; (web: RingGeometry(0.75, 0.95) MeshBasicMaterial accent α0.3 at y 0.015,
+; pulsing `1 + sin(animTime * 3) * 0.06`; the torus is flattened on y and
+; lifted to 0.03 so its tube never dips under the floor) and the PlayerLight
+; (web: PointLight(accent, 30, 10, 2) at y 2.4 — Godot's inverse-square
+; `omni_attenuation = 2.0` is the decay-2 parity). Neither bobs nor blinks,
+; like the web's (the web's `player.visible` blink is the rig; the aura and
+; light are separate scene objects).
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 
@@ -35,6 +47,17 @@ albedo_color = Color(0.7587, 0.7759, 0.869, 1)
 emission_enabled = true
 emission = Color(0.7587, 0.7759, 0.869, 1)
 emission_energy_multiplier = 0.5
+
+[sub_resource type="TorusMesh" id="MeshAura"]
+inner_radius = 0.75
+outer_radius = 0.95
+rings = 48
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="MatAura"]
+albedo_color = Color(0.1946, 0.3613, 0.9301, 0.3)
+shading_mode = 0
+transparency = 1
 
 [sub_resource type="CapsuleMesh" id="MeshLeg"]
 radius = 0.13
@@ -86,91 +109,105 @@ size = Vector3(0.08, 0.4, 0.12)
 
 [node name="Player" type="Node3D"]
 script = ExtResource("1_player")
+
+[node name="Rig" type="Node3D" parent="."]
 transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, 0, 0, 0)
 
-[node name="LegL" type="Node3D" parent="."]
+[node name="LegL" type="Node3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.17, 0.62, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="LegL"]
+[node name="Mesh" type="MeshInstance3D" parent="Rig/LegL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
 mesh = SubResource("MeshLeg")
 material_override = SubResource("MatCloth")
 
-[node name="LegR" type="Node3D" parent="."]
+[node name="LegR" type="Node3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.17, 0.62, 0)
 
-[node name="Mesh" type="MeshInstance3D" parent="LegR"]
+[node name="Mesh" type="MeshInstance3D" parent="Rig/LegR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
 mesh = SubResource("MeshLeg")
 material_override = SubResource("MatCloth")
 
-[node name="ArmL" type="Node3D" parent="."]
+[node name="ArmL" type="Node3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.48, 1.35, 0)
 rotation_degrees = Vector3(0, 0, 17.1887)
 
-[node name="Mesh" type="MeshInstance3D" parent="ArmL"]
+[node name="Mesh" type="MeshInstance3D" parent="Rig/ArmL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 mesh = SubResource("MeshArm")
 material_override = SubResource("MatCloth")
 
-[node name="ArmR" type="Node3D" parent="."]
+[node name="ArmR" type="Node3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.48, 1.35, 0)
 rotation_degrees = Vector3(0, 0, -17.1887)
 
-[node name="Mesh" type="MeshInstance3D" parent="ArmR"]
+[node name="Mesh" type="MeshInstance3D" parent="Rig/ArmR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 mesh = SubResource("MeshArm")
 material_override = SubResource("MatCloth")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Body" type="MeshInstance3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
 mesh = SubResource("MeshBody")
 material_override = SubResource("MatCloth")
 
-[node name="Head" type="MeshInstance3D" parent="."]
+[node name="Head" type="MeshInstance3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 mesh = SubResource("MeshHead")
 material_override = SubResource("MatHead")
 
-[node name="Band" type="MeshInstance3D" parent="."]
+[node name="Band" type="MeshInstance3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 0)
 mesh = SubResource("MeshBand")
 material_override = SubResource("MatAccent")
 
-[node name="Scarf" type="MeshInstance3D" parent="."]
+[node name="Scarf" type="MeshInstance3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 mesh = SubResource("MeshScarf")
 material_override = SubResource("MatAccent")
 
-[node name="Visor" type="MeshInstance3D" parent="."]
+[node name="Visor" type="MeshInstance3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.87, 0.29)
 mesh = SubResource("MeshVisor")
 material_override = SubResource("MatVisor")
 
-[node name="RibbonL" type="Node3D" parent="."]
+[node name="RibbonL" type="Node3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 1.95, -0.31)
 
-[node name="Mesh" type="MeshInstance3D" parent="RibbonL"]
+[node name="Mesh" type="MeshInstance3D" parent="Rig/RibbonL"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.275, 0)
 mesh = SubResource("MeshRibbon")
 material_override = SubResource("MatAccent")
 
-[node name="RibbonR" type="Node3D" parent="."]
+[node name="RibbonR" type="Node3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 1.95, -0.31)
 
-[node name="Mesh" type="MeshInstance3D" parent="RibbonR"]
+[node name="Mesh" type="MeshInstance3D" parent="Rig/RibbonR"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.275, 0)
 mesh = SubResource("MeshRibbon")
 material_override = SubResource("MatAccent")
 
-[node name="Blade" type="MeshInstance3D" parent="."]
+[node name="Blade" type="MeshInstance3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, 1.25, -0.36)
 rotation_degrees = Vector3(-8.5944, 0, 37.2446)
 mesh = SubResource("MeshBlade")
 material_override = SubResource("MatSteel")
 
-[node name="Hilt" type="MeshInstance3D" parent="."]
+[node name="Hilt" type="MeshInstance3D" parent="Rig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 0.72, -0.36)
 rotation_degrees = Vector3(0, 0, 37.2446)
 mesh = SubResource("MeshHilt")
 material_override = SubResource("MatCloth")
+
+[node name="Aura" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.2, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("MeshAura")
+material_override = SubResource("MatAura")
+
+[node name="PlayerLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+light_color = Color(0.1946, 0.3613, 0.9301, 1)
+light_energy = 30.0
+omni_range = 10.0
+omni_attenuation = 2.0

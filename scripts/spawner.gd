@@ -56,9 +56,9 @@ const BULLET_SPEED_BASE := 6.0 ## web: bullet `6 + difficulty() * 2.5` (captured
 const BULLET_SPEED_PER_D := 2.5 ## web: the difficulty term of that same speed.
 ## Spawn-poof colors (web: `burst(e.mesh.position, eraColor(kind), 8, 3)` —
 ## the era color of the kind being spawned).
-const SHURIKEN_POOF_COLOR := Color(0.3967, 0.4397, 0.6724) ## foreground #a9b1d6, linear.
-const CHASER_POOF_COLOR := Color(0.4179, 0.2705, 0.7913) ## magenta #ad8ee6, linear.
-const DRONE_POOF_COLOR := Color(0.0578, 0.3372, 0.4072) ## cyan #449dab, linear.
+const SHURIKEN_POOF_COLOR := Pal.FG ## foreground #a9b1d6, linear.
+const CHASER_POOF_COLOR := Pal.MAGENTA ## magenta #ad8ee6, linear.
+const DRONE_POOF_COLOR := Pal.CYAN ## cyan #449dab, linear.
 const SPAWN_POOF_COUNT := 8 ## web: `burst(..., 8, 3)` on spawn.
 const SPAWN_POOF_SPEED := 3.0 ## web: the 3 in that same burst() call.
 

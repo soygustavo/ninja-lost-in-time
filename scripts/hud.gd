@@ -23,9 +23,9 @@ extends Control
 ## (docs/05, ticket 16); the rhombs' 3 px corner radius has no Polygon2D
 ## equivalent (sharp diamonds).
 
-const ACTIVE_FILL := Color(0.478, 0.635, 0.969) ## accent #7aa2f7 — web `.active #slip-fill`.
-const READY_FILL := Color(0.620, 0.808, 0.416) ## green #9ece6a — web `.ready #slip-fill` (needs `state === 'playing'`).
-const IDLE_FILL := Color(0.255, 0.282, 0.408) ## muted #414868 — web `#slip-fill` default: the reload, and ready off-play (title/over/pause).
+const ACTIVE_FILL := Pal.UI_ACCENT ## accent #7aa2f7 — web `.active #slip-fill`.
+const READY_FILL := Pal.UI_GREEN ## green #9ece6a — web `.ready #slip-fill` (needs `state === 'playing'`).
+const IDLE_FILL := Pal.UI_MUTED ## muted #414868 — web `#slip-fill` default: the reload, and ready off-play (title/over/pause).
 const BAR_WIDTH := 230.0 ## web `#slip-wrap { width: 230px; }`.
 
 @onready var _score: Label = $TopLeft/Score

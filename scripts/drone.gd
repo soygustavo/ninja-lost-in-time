@@ -43,7 +43,7 @@ const HIT_DISTANCE_SQUARED := 0.8 ## xz-only contact: dx² + dz² < 0.8 (web, r 
 
 ## Poof color: eraColor(drone) = cyan #449dab, linear (web: the bursts on
 ## spawn/despawn use the era color; drones are cyan).
-const POOF_COLOR := Color(0.0578, 0.3372, 0.4072)
+const POOF_COLOR := Pal.CYAN
 const POOF_COUNT := 10 ## web: burst(..., 10, 4) on despawn.
 const POOF_SPEED := 4.0 ## web: the 4 in that same burst() call.
 

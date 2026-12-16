@@ -39,7 +39,7 @@ const BOB_RATE := 2.5 ## Bob angular rate (web draw(): `sin(animTime * 2.5 + s.p
 
 ## Pickup burst: cyan #449dab in linear space (docs/01-rules.md palette) —
 ## the same cyan the drone ring carries (web: `burst(..., PALETTE.cyan, 16, 4.5)`).
-const PICKUP_BURST_COLOR := Color(0.0578, 0.3372, 0.4072)
+const PICKUP_BURST_COLOR := Pal.CYAN
 const PICKUP_BURST_COUNT := 16 ## web: the 16 in that burst() call.
 const PICKUP_BURST_SPEED := 4.5 ## web: the 4.5 in that same burst() call.
 

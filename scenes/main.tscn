@@ -27,8 +27,14 @@
 ; WorldEnvironment carries the fixed dark palette (background #1a1b26) and the
 ; web dark theme's ambient: HemisphereLight(white, background, 0.9) — the 0.7
 ; value on the web is the LIGHT theme, which is not decided yet (ticket 12).
-; Glow is deliberately NOT enabled here — bloom belongs to the polish pass
-; (ticket 12).
+; Ticket 12 turns glow on: the web dark theme's UnrealBloomPass(0.6, 0.45,
+; 0.78) maps to `glow_hdr_threshold = 0.78` — the HDR luminance lower bound,
+; so only pixels brighter than that bloom (the emissives, plus their lit
+; surroundings) — and `glow_intensity = 0.6`, the overall glow-brightness
+; multiplier: the project's gl_compatibility renderer ignores `glow_strength`
+; (it tunes the screen-wide blur, a no-op here), so intensity is the strength
+; knob that works. `glow_bloom` stays 0 — nothing below the threshold glows,
+; "only emissives bloom".
 ; The sun mirrors the web reference: DirectionalLight white 1.5 at (6, 15, 8);
 ; shadows are off for now (no ShadowMaterial equivalent in Godot, mobile budget,
 ; and the flat unshaded floor matches the web's MeshBasicMaterial floor).
@@ -53,6 +59,9 @@ ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.9
 tonemap_mode = 0
+glow_enabled = true
+glow_intensity = 0.6
+glow_hdr_threshold = 0.78
 
 [node name="Main" type="Node3D"]
 

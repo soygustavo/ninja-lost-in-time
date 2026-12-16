@@ -1,7 +1,8 @@
 [gd_scene load_steps=2 format=3]
 
 ; One-shot particle burst (ticket 04) — configured per call by scripts/burst.gd
-; (color, count, speed); frees itself when the burst is over.
+; (color, count, speed); Run's pool (ticket 12) reuses fired nodes, standalone
+; use frees them.
 
 [ext_resource type="Script" path="res://scripts/burst.gd" id="1_burst"]
 

@@ -9,8 +9,8 @@ extends Control
 ## anyway). Colors are the palette's foreground #a9b1d6 at low alpha — the
 ## HUD scene's convention; the glow/polish is ticket 12.
 
-const RING_COLOR := Color(0.663, 0.694, 0.839, 0.30) ## foreground #a9b1d6 at 30 % — the stick's reach.
-const KNOB_COLOR := Color(0.663, 0.694, 0.839, 0.55) ## foreground #a9b1d6 at 55 % — the thumb's clamped position.
+const RING_COLOR := Color(Pal.UI_FG.r, Pal.UI_FG.g, Pal.UI_FG.b, 0.30) ## foreground #a9b1d6 at 30 % — the stick's reach.
+const KNOB_COLOR := Color(Pal.UI_FG.r, Pal.UI_FG.g, Pal.UI_FG.b, 0.55) ## foreground #a9b1d6 at 55 % — the thumb's clamped position.
 const RING_WIDTH := 3.0
 const KNOB_RADIUS := 18.0
 

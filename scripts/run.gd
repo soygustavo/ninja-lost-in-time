@@ -47,14 +47,14 @@ enum SlipState { READY, ACTIVE, RELOADING }
 const START_LIVES := 3 ## web: `hearts = 3`.
 const INVINCIBLE_SECONDS := 1.6 ## web: `invincible = 1.6` (blinking ticks in player.gd).
 const HIT_SHAKE := 0.5 ## web: `shake = 0.5` on a hit.
-const RED := Color(0.9301, 0.1812, 0.2705) ## #f7768e in linear space (docs/01-rules.md palette).
+const RED := Pal.RED ## #f7768e in linear space (docs/01-rules.md palette, scripts/palette.gd).
 const HIT_BURST_COUNT := 22 ## web: burst(player.position, PALETTE.red, 22, 5.5).
 const HIT_BURST_SPEED := 5.5 ## web: the 5.5 in that same burst() call.
 
 const SLIP_SECONDS := 2.4 ## web: `SLIP_SECONDS = 2.4` — the slip's duration, on real delta.
 const SLIP_CD := 8.0 ## web: `SLIP_CD = 8` — the reload, set at activation (it overlaps the slip, so the slip is ready again 8 s after the last activation).
 const WORLD_SCALE_SLIP := 0.3 ## web: `wdt = dt * (slipTime > 0 ? 0.3 : 1)` — the world at 30 %.
-const SLIP_RING_COLOR := Color(0.1946, 0.3613, 0.9301) ## accent #7aa2f7 in linear space (docs/01-rules.md palette).
+const SLIP_RING_COLOR := Pal.ACCENT ## accent #7aa2f7 in linear space (docs/01-rules.md palette, scripts/palette.gd).
 const SLIP_RING_COUNT := 20 ## web: burst(player.position, PALETTE.accent, 20, 5).
 const SLIP_RING_SPEED := 5.0 ## web: the 5 in that same burst() call.
 
@@ -145,6 +145,10 @@ var rng := RandomNumberGenerator.new()
 var _player: Node3D
 ## Time of the last handled back request — the #123454 debounce's memory (ticket 11).
 var _last_go_back_msec := -10000
+## Idle one-shot bursts awaiting reuse (ticket 12) — the pool behind
+## `spawn_burst`, fired nodes return here via `_recycle_burst` once their
+## particles are gone.
+var _burst_pool: Array[GPUParticles3D] = []
 
 
 func _ready() -> void:
@@ -436,15 +440,46 @@ func hurt() -> void:
 		game_over.emit(elapsed, fragments_taken, best, new_record)
 
 
-## Instantiates a one-shot particle burst under `parent`, fires it and returns
-## it; `fire()` self-frees the node once the burst is over. The single home for
-## the instantiate → add_child → fire shape (hit bursts, spawn poofs, pickup
-## bursts, despawn and era-dissolve poofs).
+## Fires one particle burst under `parent` and returns it — the single home for
+## the burst shape (hit bursts, spawn poofs, pickup bursts, despawn and
+## era-dissolve poofs, the slip ring). Ticket 12: backed by a pool of reusable
+## GPUParticles3D nodes instead of instantiate/free per event — the web shares
+## one 300-point pool across every burst; here the pool reuses nodes instead,
+## growing to the peak concurrent burst count (a few dozen at most: an era
+## dissolve clears at most 14 enemies at once) and holding those nodes for the
+## session. `fire()`'s recycle callback returns each node here once its
+## particles are gone; a re-fired burst restarts via `restart()` (burst.gd).
 func spawn_burst(parent: Node, at: Vector3, color: Color, count: int, speed: float) -> GPUParticles3D:
-	var burst := BURST_SCENE.instantiate() as GPUParticles3D
-	parent.add_child(burst)
-	burst.fire(at, color, count, speed)
+	var burst := _acquire_burst(parent)
+	burst.fire(at, color, count, speed, _recycle_burst.bind(burst))
 	return burst
+
+
+## Takes an idle burst from the pool — re-parenting it under `parent` when it
+## last fired elsewhere (safe: an idle burst has no particles in flight) — or
+## instantiates a fresh one when the pool is empty. Nodes the scene teardown
+## freed are skipped, not reused: the pool pops as an untyped Variant, because
+## assigning a freed instance to an object-typed variable is itself an error.
+func _acquire_burst(parent: Node) -> GPUParticles3D:
+	while not _burst_pool.is_empty():
+		var popped: Variant = _burst_pool.pop_back()
+		if is_instance_valid(popped) and popped is GPUParticles3D and popped.is_inside_tree():
+			var burst := popped as GPUParticles3D
+			if burst.get_parent() != parent:
+				burst.get_parent().remove_child(burst)
+				parent.add_child(burst)
+			return burst
+	var fresh := BURST_SCENE.instantiate() as GPUParticles3D
+	parent.add_child(fresh)
+	return fresh
+
+
+## The recycle callback `fire()` schedules: the burst's particles are gone, so
+## the node goes back to the idle pool. A dangling ref (freed with the scene)
+## is a no-op.
+func _recycle_burst(burst: GPUParticles3D) -> void:
+	if is_instance_valid(burst) and burst.is_inside_tree():
+		_burst_pool.push_back(burst)
 
 
 ## (Re)starts a run — the game-over retry and the title screen's Espacio/click

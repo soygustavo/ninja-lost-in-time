@@ -4,10 +4,10 @@ extends GPUParticles3D
 ## +0.4 y, like the web pool), arcing under gravity 6 u/s² with drag, then
 ## gone.
 ##
-## The web shares one 300-point pool across every burst; this fires one
-## GPUParticles3D per event and frees itself when done — at this game's event
-## rate (spawn poofs, hits, era dissolves) that is simpler than a pool, and
-## ticket 12 can pool them if profiling ever asks.
+## The web shares one 300-point pool across every burst; ticket 12 gives this
+## node the same reuse — Run's pool (run.gd `spawn_burst`) keeps fired nodes
+## and re-fires them through `restart()` instead of instantiate/free per
+## event.
 ##
 ## Two small simplifications vs the web pool: the web varies each particle's
 ## brightness (0.75..1.25× the color) which GPUParticles3D has no per-particle
@@ -24,8 +24,10 @@ const SPREAD_DEGREES := 80.0 ## outward fan around +Y (web: random horizontal an
 
 
 ## Fires one burst: `count` particles of `color` fly outward and upward from
-## `at`, scaled by `speed`, and this node frees itself once the burst is over.
-func fire(at: Vector3, color: Color, count: int, speed: float) -> void:
+## `at`, scaled by `speed`. `done`, when given, is called once the burst is
+## over — Run's pool passes its recycle callback; standalone use (no callback)
+## frees the node, as before.
+func fire(at: Vector3, color: Color, count: int, speed: float, done := Callable()) -> void:
 	var ppm := ParticleProcessMaterial.new()
 	ppm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	ppm.emission_sphere_radius = EMISSION_RADIUS
@@ -59,6 +61,16 @@ func fire(at: Vector3, color: Color, count: int, speed: float) -> void:
 	amount = count
 	lifetime = LIFETIME
 	global_position = at + Vector3(0.0, 0.4, 0.0)
-	emitting = true
-	# Free once the longest-lived particle (0.85 s) is gone, plus margin.
-	get_tree().create_timer(LIFETIME * (1.0 + LIFETIME_RANDOMNESS) + 0.25).timeout.connect(queue_free)
+	# A fresh emission every fire: `restart()` re-initialises the one-shot
+	# simulation regardless of its ended state (the engine's `emitting`/
+	# `active` bookkeeping outlives the particles — 4.7.2
+	# gpu_particles_3d.cpp keeps `active` true for 2× lifetime), so pooled
+	# nodes re-fire cleanly.
+	restart()
+	# Once the longest-lived particle (0.85 s) is gone, plus margin: hand the
+	# node back to the pool, or free it when fired standalone.
+	var timer := get_tree().create_timer(LIFETIME * (1.0 + LIFETIME_RANDOMNESS) + 0.25)
+	if done.is_valid():
+		timer.timeout.connect(done)
+	else:
+		timer.timeout.connect(queue_free)

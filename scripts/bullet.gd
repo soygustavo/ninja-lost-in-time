@@ -26,7 +26,7 @@ const LIFE_SECONDS := 5.0 ## Life 5, decremented in scaled seconds (web: `life: 
 const HIT_DISTANCE_SQUARED := 0.42 ## xz-only hit: dx² + dz² < 0.42 (web, r ≈ 0.65).
 
 ## Hit-burst color: PALETTE.orange #eb927b, linear (web: `burst(b.mesh.position, PALETTE.orange, 10, 4)`).
-const HIT_COLOR := Color(0.8308, 0.2874, 0.1981)
+const HIT_COLOR := Pal.ORANGE
 const HIT_COUNT := 10 ## web: the 10 in that same burst() call.
 const HIT_SPEED := 4.0 ## web: the 4 in that same burst() call.
 

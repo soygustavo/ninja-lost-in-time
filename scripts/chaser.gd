@@ -30,7 +30,7 @@ const HIT_DISTANCE_SQUARED := 0.8 ## xz-only contact: dx² + dz² < 0.8 (web, r 
 
 ## Poof color: eraColor(chaser) = magenta #ad8ee6, linear (web: the bursts on
 ## spawn/despawn use the era color; chasers are magenta).
-const POOF_COLOR := Color(0.4179, 0.2705, 0.7913)
+const POOF_COLOR := Pal.MAGENTA
 const POOF_COUNT := 10 ## web: burst(..., 10, 4) on despawn.
 const POOF_SPEED := 4.0 ## web: the 4 in that same burst() call.
 
