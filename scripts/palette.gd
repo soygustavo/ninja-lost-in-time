@@ -19,11 +19,11 @@ class_name Pal
 ## necessity; this table is the one to audit against. Scripts reference it
 ## (`const RED := Pal.RED`) instead of re-spelling hexes.
 ##
-## The light theme is the port's one deferred decision (spec, Out of Scope /
-## Rendering): the web ships a light theme at ~#eceff4 and ticket 12 must ASK
-## the user before implementing it — never decide it silently. Until the
-## answer lands, dark-only is the theme and every constant here is the dark
-## value; a light variant would add a parallel set plus a theme switch.
+## The light theme was the port's one deferred decision (spec, Out of Scope /
+## Rendering): the web ships a light theme at ~#eceff4 and ticket 12 had to
+## ASK before implementing it — never decide it silently. Asked via the
+## orchestrator, the user answered **Dark-only** on 2026-12-16: no light theme
+## ships, every constant here is the dark value, and there is no theme switch.
 
 ## Background #1a1b26 — the world's base dark (arena floor neighbor, boot/splash dark).
 const BG := Color(0.0103, 0.011, 0.0194)

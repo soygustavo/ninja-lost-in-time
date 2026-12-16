@@ -26,7 +26,8 @@
 ; re-read from the Touch autoload).
 ; WorldEnvironment carries the fixed dark palette (background #1a1b26) and the
 ; web dark theme's ambient: HemisphereLight(white, background, 0.9) — the 0.7
-; value on the web is the LIGHT theme, which is not decided yet (ticket 12).
+; value on the web is the LIGHT theme, which ticket 12's user answer dropped
+; (dark-only, 2026-12-16).
 ; Ticket 12 turns glow on: the web dark theme's UnrealBloomPass(0.6, 0.45,
 ; 0.78) maps to `glow_hdr_threshold = 0.78` — the HDR luminance lower bound,
 ; so only pixels brighter than that bloom (the emissives, plus their lit
