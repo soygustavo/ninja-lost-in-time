@@ -8,9 +8,10 @@ extends Node3D
 ## randomness draws from `Run.rng`, so `--seed=N` reproduces a run.
 ##
 ## The spawn timer is multiplied by `Run.world_scale` per the spec's time-slip
-## list ("enemies, projectiles, and spawn timers"); note the web source itself
-## does not scale its spawn timer (`spawnTimer -= dt`) — ticket 05 owns that
-## parity call, and this multiplier is the one-line seam for it.
+## list ("enemies, projectiles, and spawn timers") — ticket 05's parity call:
+## the web source itself does not scale its spawn timer (`spawnTimer -= dt`),
+## but the approved spec lists spawn timers, so the slip slows spawns too
+## (flagged in the ticket-04 resolution, decided in the ticket-05 one).
 ##
 ## ÉPOCA FEUDAL spawns shurikens; ticket 06's era rotation will pick the enemy
 ## kind from the run's era in `_spawn()`.

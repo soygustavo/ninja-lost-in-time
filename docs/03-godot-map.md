@@ -5,8 +5,10 @@
 > intact.
 
 - **Autoload `run.gd`**: run state (title/playing/paused/over), score, best
-  (`ConfigFile` `user://chrono-ninja.cfg`), `elapsed`, era, `world_scale`, seeded RNG
-  (`RandomNumberGenerator`; optional seed via command line `--seed=N` for tests).
+  (`ConfigFile` `user://chrono-ninja.cfg`), `elapsed`, era, `world_scale`, the time-slip
+  machine (`slip_time`/`slip_cd`, `slip_state()` for the HUD meter, `slip_started`/
+  `slip_ended` for the vignette and audio), seeded RNG (`RandomNumberGenerator`; optional
+  seed via command line `--seed=N` for tests).
 - **`player.gd`**: movement with real delta; reads the input vector from the touch control or the
   keyboard.
 - **Enemies as scenes** — a plain `Node3D` + script: `shuriken.gd`, `chaser.gd`, `drone.gd`,
@@ -18,9 +20,18 @@
 - **`spawner.gd`**: spawn and fragment timers per the formulas in [01-rules.md](01-rules.md);
   spawns at the edges; cap of 14.
 - **`pickup.gd` (fragment)**: `Area3D`, life, blinking, streak and scoring via `run.gd`.
-- **HUD `Control` on a `CanvasLayer`**: life rhombs (`Polygon2D`), score, era, slip meter.
+- **HUD `Control`**: life rhombs (`Polygon2D`), score, era, slip meter. Paint order is the
+  web's DOM order — hud < slip vignette < screens — so the HUD must join `main.tscn`'s
+  Control tree **before** `SlipOverlay` (like `GameOver` does). A `CanvasLayer`-based HUD
+  (layer ≥ 1) paints over the vignette and the scene-level screens, breaking that stack;
+  keep the whole UI in one stacking context unless the vignette and screens move onto
+  `CanvasLayer`s around it.
+- **Slip vignette (`slip_overlay.gd` + `slip_overlay.tscn`)**: full-screen radial-gradient
+  `TextureRect` (transparent center → accent 30 % at the corners; the web's `#slipfx`),
+  faded over 0.3 s by `Run.slip_started`/`slip_ended`/`run_started`, `mouse_filter IGNORE`
+  so taps fall through. Sits between gameplay and the screens.
 - **Screens** as `Control` panels (title/pause/end/help) with the texts of
-  [01-rules.md](01-rules.md).
+  [01-rules.md](01-rules.md), added after `SlipOverlay` so they paint above it.
 - **Vortex**: 3 point-rings on the ground orbiting (speeds +0.1, −0.16, +0.24; 110/80/50 points)
   with `MultiMeshInstance3D` or `GPUParticles3D`; ambient dust (`GPUParticles3D`, ~130 rising
   particles).

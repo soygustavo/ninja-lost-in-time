@@ -1,9 +1,12 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 ; Main scene: fixed dark arena + articulated ninja + fixed tilted camera,
 ; keyboard-driven for development (ticket 03), plus the threat loop (ticket
 ; 04): the spawner director and the minimal game-over screen. Replaces the
-; ticket-01 scaffold.
+; ticket-01 scaffold. Ticket 05 adds the time-slip vignette between the
+; gameplay and the screens — the web stacks hud < slipfx < screens, so node
+; order here is gameplay < SlipOverlay < GameOver (Controls paint in tree
+; order); ticket 09's HUD must join before SlipOverlay to keep that stack.
 ; WorldEnvironment carries the fixed dark palette (background #1a1b26) and the
 ; web dark theme's ambient: HemisphereLight(white, background, 0.9) — the 0.7
 ; value on the web is the LIGHT theme, which is not decided yet (ticket 12).
@@ -18,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://scripts/spawner.gd" id="4_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/game_over.tscn" id="5_gameover"]
+[ext_resource type="PackedScene" path="res://scenes/slip_overlay.tscn" id="6_slip"]
 
 [sub_resource type="Environment" id="EnvMain"]
 background_mode = 1
@@ -49,5 +53,7 @@ far = 200.0
 
 [node name="Spawner" type="Node3D" parent="."]
 script = ExtResource("4_spawner")
+
+[node name="SlipOverlay" parent="." instance=ExtResource("6_slip")]
 
 [node name="GameOver" parent="." instance=ExtResource("5_gameover")]
