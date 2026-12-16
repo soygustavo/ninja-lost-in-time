@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `icon-512.png` | App icon (store listing) | 512×512 px, 32-bit PNG with alpha, ≤ 1024 KB | 512×512, sRGBA (alpha channel present), 10 KB ✓ |
 | `feature-graphic-1024x500.png` | Feature graphic | 1024×500 px, JPEG or 24-bit PNG (no alpha) | 1024×500, 24-bit PNG (rgb, no alpha), 34 KB ✓ |
-| `screenshots/*.png` | Phone screenshots (2–8) | PNG/JPEG ≤ 8 MB, every side 320–3840 px, longest side ≤ 2.3× shortest | 5 shots, 720×1600 portrait, 42–62 KB, ratio 2.222 ✓ |
+| `screenshots/*.png` | Phone screenshots (2–8) | PNG/JPEG ≤ 8 MB, every side 320–3840 px, longest side ≤ 2.3× shortest | 5 shots, 720×1600 portrait, 43,176–62,964 bytes, ratio 2.222 ✓ |
 
 ## Provenance
 
