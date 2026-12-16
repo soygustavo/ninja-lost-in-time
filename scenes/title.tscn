@@ -1,0 +1,165 @@
+[gd_scene load_steps=3 format=3]
+
+; Title screen (ticket 09), mirrored from the web reference's `#title`
+; (index.html 47–53) and the shared `.screen` styles (line 12–18): dim
+; overlay (background at 45 %), centered panel (background at 88 %, 14 %
+; foreground border, radius 14, padding 28/44 — game_over.tscn's PanelBg,
+; copied), accent 64 px title, 18 px foreground/dim text. The h1 sits in an
+; 8 px MarginContainer over the VBox's 8 px separation — the web's 16 px title
+; gap (h1 margin-bottom 16 + p margin-top 8 collapsing).
+; The web's `.screen > div` is fit-content clamped to the viewport, and the
+; objective's max-content (~1400 px) exceeds every target window, so the web
+; panel is viewport-wide there and the paragraph wraps inside it. This port
+; mirrors that with "Center": a full-rect VBox holding two expanding spacers
+; around the panel — full width (the web's clamp), content height, vertically
+; centered — so the objective (autowrap WORD_SMART) wraps at viewport − 88 px
+; exactly like the web, on any window. The controls line's `.key` accent spans
+; are one HBox of per-segment Labels (centered) — a Label has no BBCode, and
+; partial coloring is a RichTextLabel's job the rest of the suite avoids.
+; Letter-spacing on the h1 (web 4 px) has no Label equivalent (era_banner.tscn's
+; note). Every node is mouse_filter IGNORE so the start click falls through to
+; title.gd (the web's .screen is pointer-events: none).
+
+[ext_resource type="Script" path="res://scripts/title.gd" id="1_title"]
+
+[sub_resource type="StyleBoxFlat" id="PanelBg"]
+content_margin_left = 44.0
+content_margin_top = 28.0
+content_margin_right = 44.0
+content_margin_bottom = 28.0
+bg_color = Color(0.102, 0.106, 0.149, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="Title" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_title")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.102, 0.106, 0.149, 0.45)
+
+[node name="Center" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="SpacerTop" type="Control" parent="Center"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PanelBg")
+
+[node name="SpacerBottom" type="Control" parent="Center"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TitleGap" type="MarginContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_bottom = 8
+
+[node name="TitleLabel" type="Label" parent="Center/Panel/VBox/TitleGap"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 64
+text = "NINJA DEL TIEMPO"
+horizontal_alignment = 1
+
+[node name="Objective" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "Un fallo temporal te ha dejado perdido entre eras. Sobrevive a las anomalías y recoge fragmentos de tiempo para abrir el portal a casa."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Controls" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+alignment = 1
+mouse_filter = 2
+
+[node name="Key1" type="Label" parent="Center/Panel/VBox/Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "←↑↓→"
+
+[node name="Text1" type="Label" parent="Center/Panel/VBox/Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = " o "
+
+[node name="Key2" type="Label" parent="Center/Panel/VBox/Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "WASD"
+
+[node name="Text2" type="Label" parent="Center/Panel/VBox/Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = " para moverte · "
+
+[node name="Key3" type="Label" parent="Center/Panel/VBox/Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "Espacio"
+
+[node name="Text3" type="Label" parent="Center/Panel/VBox/Controls"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = " para empezar"
+
+[node name="Hint" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.412, 0.431, 0.529, 1)
+theme_override_font_sizes/font_size = 18
+text = "? para todos los controles"
+horizontal_alignment = 1

@@ -29,8 +29,8 @@ extends Node
 ## seeded session's spawn sequence continues across retries (a retry does not
 ## replay run one).
 
-signal state_changed(state: State) ## No listener yet — the HUD/pause screens (ticket 09) watch it.
-signal lives_changed(lives: int) ## No listener yet — the HUD life rhombs (ticket 09) watch it.
+signal state_changed(state: State) ## The run's state moved — ticket 09's screens (title/pause) and the HUD watch it.
+signal lives_changed(lives: int) ## A life was lost or reset — ticket 09's HUD life rhombs watch it.
 signal run_started()
 signal game_over(survived_seconds: float, fragments_taken: int, best: float, new_record: bool) ## The run ended (ticket 08 widens it): the game-over screen tells the whole story — time, fragments, record, ¡Nuevo récord!
 signal slip_started() ## The slip began — the vignette (slip_overlay.gd) fades in; ticket 10 wires the pitch-down cue.
@@ -89,9 +89,11 @@ const ERAS := [
 
 const BURST_SCENE := preload("res://scenes/burst.tscn")
 
-## The state machine. Starts PLAYING — the title screen arrives in ticket 09;
-## until then a launch drops straight into the run.
-var state: State = State.PLAYING
+## The state machine. Starts TITLE (ticket 09) — the web boots into
+## `state = 'title'` with the title screen over a fresh world; a run begins
+## through `start_run()` (the title screen's Espacio/click, the game-over
+## retry) and `exit_to_title()` (the pause screen's salir) lands back here.
+var state: State = State.TITLE
 ## Real seconds since the run started (the survival clock; never scaled).
 var elapsed := 0.0
 var lives := START_LIVES
@@ -120,6 +122,12 @@ var era_timer := ERA_SECONDS
 ## Ticket 09's HUD reads `score`/`best` each frame, like the web's `updateHud()`.
 var score := 0.0
 var best := 0.0
+## Whether a record exists at all (web: `best === null ? '—' : formatScore(best)`)
+## — the HUD's MEJOR line shows an em dash until the first record is set. A
+## first round that scores nothing sets none (the strict `>` in `hurt()`, the
+## web's "a first round that scored nothing sets no best worth cheering"), so
+## the web keeps showing "—". Set when a record loads and when a run beats it.
+var has_record := false
 var streak := 0
 var streak_timer := 0.0
 var fragments_taken := 0
@@ -210,6 +218,17 @@ func slip_state() -> SlipState:
 	return SlipState.READY
 
 
+## The web's `formatScore` (`Math.floor(value).toLocaleString()`), minus the
+## locale: Godot has no locale-aware grouping (`String.humanize_number` groups
+## with commas), and the ticket-08 resolution left this choice to ticket 09 —
+## so, as there, numbers print as plain integers (the game-over `MEJOR` line
+## included, so both screens read the same). The web's own grouping follows the
+## browser locale; this port's text is Spanish and the decision is flagged here
+## rather than hidden.
+static func format_score(value: float) -> String:
+	return str(floori(value))
+
+
 ## Starts a slip (web: `startSlip()`), guarded like the web's call site — only
 ## while playing, with no slip active and no reload running — so any input
 ## source (the keyboard today, ticket 11's tap tomorrow) can call it freely.
@@ -228,12 +247,74 @@ func start_slip() -> void:
 
 
 ## Keyboard activation (web: `wasPressed('action')` = Space/Enter, the
-## `time_slip` action). The PLAYING guard inside `start_slip()` keeps this from
-## fighting the game-over retry on the same keys: there the state is OVER, so
-## only the retry handler acts.
+## `time_slip` action) plus the state keys (ticket 09). The PLAYING guard
+## inside `start_slip()` keeps the slip from fighting the game-over retry on
+## the same keys: there the state is OVER, so only the retry handler acts.
+## Pause (web: `pause` = Esc/P) toggles PLAYING ↔ PAUSED; leave (web: `leave`
+## = Q) exits a paused run to the title — the web's Q goes back to Game Vibes,
+## the native port has no launcher, so salir lands on the title screen. The
+## web's pause key on the title/end screens is also a Game Vibes trip
+## (`history.back()`); with no launcher there is nothing to go back to.
+##
+## Input order (probed on 4.7.2): `_unhandled_input` runs in REVERSE tree
+## order — the screens (later in `main.tscn`, help last) see a key before this
+## autoload, and a screen that acts consumes it (`set_input_as_handled`), so
+## the run-start key never doubles as a slip. The modal check is the
+## belt-and-braces: while the help screen is open it consumes every key itself,
+## and this guard stands the state keys down even if the order ever changed.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"time_slip"):
 		start_slip()
+	elif event.is_action_pressed(&"pause"):
+		_toggle_pause()
+	elif event.is_action_pressed(&"leave"):
+		if state == State.PAUSED and not ui_is_modal():
+			exit_to_title()
+
+
+## True while a modal screen (the help overlay) is open — the help screen joins
+## the "modal" group while visible. The web's state machine gives screen input
+## exclusivity for free (state 'help' swallows the frame); native screens need
+## this so a key that closes the help never also acts on the screen under it.
+func ui_is_modal() -> bool:
+	return get_tree().get_first_node_in_group(&"modal") != null
+
+
+## Esc/P (web: `wasPressed('pause')`): PLAYING → PAUSED and back. The web only
+## toggles in those two states (title/over run the launcher trip instead).
+func _toggle_pause() -> void:
+	if ui_is_modal():
+		return
+	match state:
+		State.PLAYING:
+			state = State.PAUSED
+			state_changed.emit(state)
+		State.PAUSED:
+			resume()
+
+
+## Resumes a paused run (the pause screen's CONTINUAR button; the Esc/P path
+## goes through `_toggle_pause()`). Web: `show('playing')` from paused.
+func resume() -> void:
+	if state != State.PAUSED:
+		return
+	state = State.PLAYING
+	state_changed.emit(state)
+
+
+## Exits a paused run to the title screen (the pause screen's SALIR button and
+## the web's leave key Q). The run slate is wiped exactly like `start_run()`'s
+## and `run_started` is broadcast as the world-reset — the spawner clears the
+## field, the ninja recentres, the vignette fades and the banner signs the
+## break (the web's `reset()` shows that same sign at load) — so the title
+## always sits over a fresh world, like first launch. No run has started: the
+## state lands on TITLE.
+func exit_to_title() -> void:
+	_reset_run_slate()
+	state = State.TITLE
+	run_started.emit()
+	state_changed.emit(state)
+	lives_changed.emit(lives)
 
 
 ## The ninja, resolved lazily through the "player" group (the autoload is
@@ -284,6 +365,7 @@ func hurt() -> void:
 		var new_record := score > best
 		if new_record:
 			best = score
+			has_record = true
 			_save_record()
 		game_over.emit(elapsed, fragments_taken, best, new_record)
 
@@ -299,11 +381,21 @@ func spawn_burst(parent: Node, at: Vector3, color: Color, count: int, speed: flo
 	return burst
 
 
-## (Re)starts a run — the game-over retry, and the anchor ticket 09's title
-## screen will call too. Resets the run state here; the spawner, the player,
-## the slip overlay and the era banner listen for `run_started` and reset
-## themselves. The RNG stream continues (web parity: `reset()` never re-seeds).
+## (Re)starts a run — the game-over retry and the title screen's Espacio/click
+## (ticket 09). Resets the run state here; the spawner, the player, the slip
+## overlay and the era banner listen for `run_started` and reset themselves.
+## The RNG stream continues (web parity: `reset()` never re-seeds).
 func start_run() -> void:
+	_reset_run_slate()
+	state = State.PLAYING
+	run_started.emit()
+	state_changed.emit(state)
+	lives_changed.emit(lives)
+
+
+## The slate wipe shared by `start_run()` and `exit_to_title()` — the web's
+## `reset()` before every round.
+func _reset_run_slate() -> void:
 	elapsed = 0.0
 	lives = START_LIVES
 	invincible = 0.0
@@ -323,10 +415,6 @@ func start_run() -> void:
 	streak = 0
 	streak_timer = 0.0
 	fragments_taken = 0
-	state = State.PLAYING
-	run_started.emit()
-	state_changed.emit(state)
-	lives_changed.emit(lives)
 
 
 ## `--seed=N`, read from the user args (after `--`) first and then the engine
@@ -358,6 +446,7 @@ func _load_record() -> void:
 	var value: Variant = config.get_value(RECORD_SECTION, RECORD_KEY, 0.0)
 	if value is float or value is int:
 		best = float(value)
+		has_record = true
 
 
 ## Writes the record when a run beats it (web: `saved.set('best', best)`).

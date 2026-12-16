@@ -23,12 +23,13 @@
   check (`dx²+dz² < 1.1`, the web's test — the same pattern as the enemies above, and the
   ninja has no physics body for an `Area3D` to monitor), life, blinking, streak and scoring
   via `run.gd`.
-- **HUD `Control`**: life rhombs (`Polygon2D`), score, era, slip meter. Paint order is the
-  web's DOM order — hud < slip vignette < screens — so the HUD must join `main.tscn`'s
-  Control tree **before** `SlipOverlay` (like `GameOver` does). A `CanvasLayer`-based HUD
-  (layer ≥ 1) paints over the vignette and the scene-level screens, breaking that stack;
-  keep the whole UI in one stacking context unless the vignette and screens move onto
-  `CanvasLayer`s around it.
+- **HUD `Control`** (`hud.gd` + `hud.tscn`): life rhombs (`Polygon2D` diamonds + `Line2D`
+  off-outlines), score, era tag, MEJOR line, slip meter — visible on every screen, like
+  the web. Paint order is the web's DOM order — hud < era banner < slip vignette <
+  screens — so the HUD joins `main.tscn`'s Control tree **before** `EraBanner`/
+  `SlipOverlay`. A `CanvasLayer`-based HUD (layer ≥ 1) paints over the vignette and the
+  scene-level screens, breaking that stack; keep the whole UI in one stacking context
+  unless the vignette and screens move onto `CanvasLayer`s around it.
 - **Slip vignette (`slip_overlay.gd` + `slip_overlay.tscn`)**: full-screen radial-gradient
   `TextureRect` (transparent center → accent 30 % at the corners; the web's `#slipfx`),
   faded over 0.3 s by `Run.slip_started`/`slip_ended`/`run_started`, `mouse_filter IGNORE`
@@ -40,8 +41,19 @@
   sign before every round), fading in over the web's 0.5 s, holding until its 2.2 s timeout,
   then fading out. It joins `main.tscn` **before** SlipOverlay — the web DOM order is
   hud < era-banner < slipfx < screens, so the vignette paints over the sign.
-- **Screens** as `Control` panels (title/pause/end/help) with the texts of
-  [01-rules.md](01-rules.md), added after `SlipOverlay` so they paint above it.
+- **Screens** as `Control` panels — `title`, `pause`, `game_over`, `help` — with the
+  web-verbatim Spanish texts of [01-rules.md](01-rules.md), added after `SlipOverlay` so
+  they paint above it (help last = topmost). Each screen joins the `screen` group and
+  answers `shows_state(state)`; the help overlay joins the `modal` group while open (its
+  root is the suite's only `mouse_filter STOP`) and hides its siblings, restoring the
+  state's screen on close — the web's `show()` keeps exactly one screen up. The pause
+  screen carries the static Privacidad line (the spec's in-app privacy element — no web
+  link). Input: `pause` (Esc/P) and `leave` (Q) live in `run.gd`; the title starts the
+  run on `ui_accept`/click; `help` (Slash) opens the overlay when the run is not
+  playing, any key closes it.
+- **Typography**: `assets/fonts/JetBrainsMonoNerdFont-Regular.ttf` (OFL — license beside
+  it) as `gui/theme/custom_font`: the web's `ui-monospace` stack resolves to that face,
+  and it carries the `←↑↓→` arrow glyphs the engine's built-in font lacks.
 - **Vortex**: 3 point-rings on the ground orbiting (speeds +0.1, −0.16, +0.24; 110/80/50 points)
   with `MultiMeshInstance3D` or `GPUParticles3D`; ambient dust (`GPUParticles3D`, ~130 rising
   particles).

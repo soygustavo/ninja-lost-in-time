@@ -1,0 +1,159 @@
+[gd_scene load_steps=3 format=3]
+
+; Help overlay (ticket 09), mirrored from the web reference's `#help`
+; (index.html 68–79) and the shared `.screen` styles: dim overlay + centered
+; panel (title.tscn's PanelBg, copied), accent 64 px "CONTROLES", the
+; controls table (web `#help table`: 20 px column gap, 6 px row gap, 18 px,
+; left-aligned — a GridContainer with `.key` accent keys and foreground
+; descriptions), and the dim "Pulsa cualquier tecla para cerrar". Two rows are
+; deliberately absent (help.gd): "M / Sonido" (no audio in the port until
+; ticket 10) and the powers paragraph (powerups are docs/05's, ticket 16);
+; the "Esc / P" row drops "volver a todos los juegos" (a Game Vibes trip the
+; native port has no launcher for). The table centers itself in the panel
+; (web `margin: 12px auto`); the h1 gap is the 8 px MarginContainer + the
+; VBox's 8 px separation (the web's 16/12 px margins collapsing to 16).
+; The root is the ONE mouse_filter STOP node in the screen suite — the modal
+; guard (help.gd): while visible it blocks the GUI underneath, like a real
+; modal. Rows are single-line by design; narrow-phone reflow belongs to the
+; device pass (era_banner.tscn's note).
+
+[ext_resource type="Script" path="res://scripts/help.gd" id="1_help"]
+
+[sub_resource type="StyleBoxFlat" id="PanelBg"]
+content_margin_left = 44.0
+content_margin_top = 28.0
+content_margin_right = 44.0
+content_margin_bottom = 28.0
+bg_color = Color(0.102, 0.106, 0.149, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="Help" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+script = ExtResource("1_help")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.102, 0.106, 0.149, 0.45)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PanelBg")
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TitleGap" type="MarginContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_bottom = 8
+
+[node name="TitleLabel" type="Label" parent="Center/Panel/VBox/TitleGap"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 64
+text = "CONTROLES"
+horizontal_alignment = 1
+
+[node name="Table" type="GridContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+columns = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 6
+
+[node name="Key1" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "← ↑ ↓ → / WASD"
+
+[node name="Desc1" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "Moverte"
+
+[node name="Key2" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "Espacio"
+
+[node name="Desc2" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "Deslizamiento temporal: frena el mundo · empezar"
+
+[node name="Key3" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "Esc / P"
+
+[node name="Desc3" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "Pausa, continuar"
+
+[node name="Key4" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "?"
+
+[node name="Desc4" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "Esta ayuda"
+
+[node name="Close" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.412, 0.431, 0.529, 1)
+theme_override_font_sizes/font_size = 18
+text = "Pulsa cualquier tecla para cerrar"
+horizontal_alignment = 1

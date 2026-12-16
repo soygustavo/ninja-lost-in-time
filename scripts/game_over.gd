@@ -2,17 +2,18 @@ extends Control
 ## Game over screen (ticket 04, completed by ticket 08) — "EL TIEMPO TE
 ## ATRAPÓ" + the whole story the run tells: `Sobreviviste N segundos · M
 ## fragmentos recogidos`, the record (`MEJOR n`), and "¡Nuevo récord!" when
-## the run beats it. The full screen suite (title/pause/help, web typography)
-## arrives in ticket 09.
+## the run beats it. The screen suite around it (title/pause/help, ticket 09)
+## restores this screen through `shows_state()` when the help overlay closes
+## on the over state.
 ##
 ## Retry mirrors the web: Espacio/Enter (the web's `action`) or a click
 ## anywhere restarts the run through `Run.start_run()`. Everything here is
 ## mouse_filter IGNORE so clicks fall through to this handler.
 ##
 ## The record line is a deliberate addition over the web's over screen, which
-## keeps the record number on the HUD (`MEJOR <best>`) and shows only the
-## "¡Nuevo récord!" cheer here; ticket 08 owes the record on this screen (the
-## native HUD lands in ticket 09), and the web's own words carry both lines.
+## keeps the record number on the HUD (`MEJOR <best>` — the native HUD,
+## ticket 09, carries it too) and shows only the "¡Nuevo récord!" cheer here;
+## the web's own words carry both lines.
 
 @onready var _detail: Label = $Center/Panel/VBox/Detail
 @onready var _record: Label = $Center/Panel/VBox/Record
@@ -21,19 +22,26 @@ extends Control
 
 func _ready() -> void:
 	visible = false
+	add_to_group(&"screen")
 	Run.game_over.connect(_on_game_over)
 	Run.run_started.connect(_on_run_started)
+
+
+## The screen help.gd restores when the overlay closes on this state — the
+## story labels keep the data the `game_over` signal cached.
+func shows_state(state: int) -> bool:
+	return state == Run.State.OVER
 
 
 func _on_game_over(survived_seconds: float, fragments_taken: int, best: float, new_record: bool) -> void:
 	# web: `Sobreviviste ${Math.floor(elapsed)} segundos · ${shardsTaken}
 	# fragmentos recogidos` — `best` arrives already updated (the run's `hurt()`
 	# writes the record before emitting), so the line shows the new record when
-	# one was set. The web floors with `Math.floor` and groups thousands by
-	# locale (`formatScore`); Godot has no locale-aware grouping, so the native
-	# line prints the plain integer (flagged in the ticket-08 resolution).
+	# one was set. The numbers go through `Run.format_score` — the web's
+	# `formatScore` minus the locale grouping (the ticket-08/09 decision: the
+	# plain integer, so the HUD and this screen read the same).
 	_detail.text = "Sobreviviste %d segundos · %d fragmentos recogidos" % [floori(survived_seconds), fragments_taken]
-	_record.text = "MEJOR %d" % floori(best)
+	_record.text = "MEJOR %s" % Run.format_score(best)
 	_new_record.visible = new_record
 	visible = true
 
@@ -43,7 +51,10 @@ func _on_run_started() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+	# The modal check is the belt-and-braces for help.gd's input order: while
+	# the help overlay is open it hides this screen AND swallows every key, so
+	# a retry never fires through it (ticket 09).
+	if not visible or Run.ui_is_modal():
 		return
 	var retry := event.is_action_pressed(&"ui_accept")
 	if event is InputEventMouseButton:

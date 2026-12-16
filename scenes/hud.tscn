@@ -1,0 +1,185 @@
+[gd_scene load_steps=4 format=3]
+
+; HUD (ticket 09), mirrored from the web reference's `#hud` + `#slip-wrap`
+; (index.html lines 11, 21–30, 42–43): top row inset 16/20 px (web `inset:
+; 16px 20px auto 20px`) — life rhombs (12 px, gap 8, margin-right 16), score
+; 20 px, era tag 13 px accent at an 18 px gap (separation 16 + the 2 px
+; MarginContainer), and the MEJOR line right-aligned at the 20 px right inset;
+; the meter bottom-center at 20 px (web `bottom: 20px`, width 230 px): 11 px
+; dim label, 5 px gap, a 6 px bar with a 3 px-radius muted fill whose width
+; hud.gd drives. Colors are the sRGB literals of the palette (hex in comments,
+; game_over.tscn's convention); the dim and the bar bg are the web's
+; color-mix values (fg 55 % + bg 45 %, fg 14 % + bg 86 %).
+; The web's glow (rhombs' 10 px shadow, fill's 12 px glow) is bloom — ticket
+; 12; letter-spacing has no Label equivalent (era_banner.tscn's note).
+; Every node is mouse_filter IGNORE (like the web's pointer-events: none) so
+; ticket 11's tap-anywhere falls through to the world. Joins `main.tscn`
+; BEFORE EraBanner/SlipOverlay — docs/03's paint order: hud < era-banner <
+; slipfx < screens.
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="BarBg"]
+bg_color = Color(0.180, 0.188, 0.247, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="FillBg"]
+bg_color = Color(0.255, 0.282, 0.408, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Hud" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="TopLeft" type="HBoxContainer" parent="."]
+anchors_preset = 0
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 420.0
+offset_bottom = 45.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Lives" type="HBoxContainer" parent="TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Life0" type="Control" parent="TopLeft/Lives"]
+layout_mode = 2
+custom_minimum_size = Vector2(12, 12)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Diamond" type="Polygon2D" parent="TopLeft/Lives/Life0"]
+color = Color(0.969, 0.463, 0.557, 1)
+polygon = PackedVector2Array(6, 0, 12, 6, 6, 12, 0, 6)
+
+[node name="Ring" type="Line2D" parent="TopLeft/Lives/Life0"]
+visible = false
+width = 2.0
+default_color = Color(0.298, 0.314, 0.392, 1)
+points = PackedVector2Array(6, 0, 12, 6, 6, 12, 0, 6, 6, 0)
+
+[node name="Life1" type="Control" parent="TopLeft/Lives"]
+layout_mode = 2
+custom_minimum_size = Vector2(12, 12)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Diamond" type="Polygon2D" parent="TopLeft/Lives/Life1"]
+color = Color(0.969, 0.463, 0.557, 1)
+polygon = PackedVector2Array(6, 0, 12, 6, 6, 12, 0, 6)
+
+[node name="Ring" type="Line2D" parent="TopLeft/Lives/Life1"]
+visible = false
+width = 2.0
+default_color = Color(0.298, 0.314, 0.392, 1)
+points = PackedVector2Array(6, 0, 12, 6, 6, 12, 0, 6, 6, 0)
+
+[node name="Life2" type="Control" parent="TopLeft/Lives"]
+layout_mode = 2
+custom_minimum_size = Vector2(12, 12)
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Diamond" type="Polygon2D" parent="TopLeft/Lives/Life2"]
+color = Color(0.969, 0.463, 0.557, 1)
+polygon = PackedVector2Array(6, 0, 12, 6, 6, 12, 0, 6)
+
+[node name="Ring" type="Line2D" parent="TopLeft/Lives/Life2"]
+visible = false
+width = 2.0
+default_color = Color(0.298, 0.314, 0.392, 1)
+points = PackedVector2Array(6, 0, 12, 6, 6, 12, 0, 6, 6, 0)
+
+[node name="Score" type="Label" parent="TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 20
+text = "0"
+
+[node name="EraGap" type="MarginContainer" parent="TopLeft"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/margin_left = 2
+
+[node name="EraTag" type="Label" parent="TopLeft/EraGap"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 13
+text = "ÉPOCA FEUDAL"
+
+[node name="Best" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -400.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 45.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.412, 0.431, 0.529, 1)
+theme_override_font_sizes/font_size = 20
+text = "MEJOR —"
+horizontal_alignment = 2
+
+[node name="Slip" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -115.0
+offset_top = -47.0
+offset_right = 115.0
+offset_bottom = -20.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="SlipLabel" type="Label" parent="Slip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.412, 0.431, 0.529, 1)
+theme_override_font_sizes/font_size = 11
+text = "TIEMPO LISTO — ESPACIO"
+horizontal_alignment = 1
+
+[node name="SlipBar" type="Control" parent="Slip"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 6)
+mouse_filter = 2
+
+[node name="BarBg" type="Panel" parent="Slip/SlipBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("BarBg")
+
+[node name="SlipFill" type="Panel" parent="Slip/SlipBar"]
+layout_mode = 1
+offset_right = -230.0
+offset_bottom = 6.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("FillBg")

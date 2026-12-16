@@ -1,0 +1,197 @@
+[gd_scene load_steps=6 format=3]
+
+; Pause screen (ticket 09), mirrored from the web reference's `#paused`
+; (index.html 55–59) and the shared `.screen` styles: dim overlay + centered
+; panel (title.tscn's PanelBg, copied), accent 64 px "PAUSA", the web's
+; "Pulsa Esc para continuar" as an HBox of per-segment Labels (the `.key`
+; accent span; a Label has no BBCode). The web's
+; "Pulsa Q para volver a Game Vibes" line is absent — the web hides it with
+; `history.length <= 1` and the native port has no launcher (pause.gd).
+; The handoff §2 buttons (CONTINUAR/SALIR) have no web precedent: they wear
+; the palette — foreground at 12/18/24 % over the background for
+; normal/hover/pressed, the panel's 14 % border, radius 8 — and are
+; focus_mode NONE so Space never re-triggers one. The static Privacidad line
+; (13 px dim, the Play in-app privacy element) closes the panel; no web link,
+; per the spec's decision. mouse_filter IGNORE everywhere except the buttons,
+; which consume their own clicks (handoff §2).
+
+[ext_resource type="Script" path="res://scripts/pause.gd" id="1_pause"]
+
+[sub_resource type="StyleBoxFlat" id="PanelBg"]
+content_margin_left = 44.0
+content_margin_top = 28.0
+content_margin_right = 44.0
+content_margin_bottom = 28.0
+bg_color = Color(0.102, 0.106, 0.149, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="BtnNormal"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.169, 0.177, 0.232, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="BtnHover"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.203, 0.212, 0.273, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="BtnPressed"]
+content_margin_left = 24.0
+content_margin_top = 10.0
+content_margin_right = 24.0
+content_margin_bottom = 10.0
+bg_color = Color(0.237, 0.247, 0.315, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.663, 0.694, 0.839, 0.14)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Pause" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_pause")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.102, 0.106, 0.149, 0.45)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PanelBg")
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TitleGap" type="MarginContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_bottom = 8
+
+[node name="TitleLabel" type="Label" parent="Center/Panel/VBox/TitleGap"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 64
+text = "PAUSA"
+horizontal_alignment = 1
+
+[node name="Hint" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+alignment = 1
+mouse_filter = 2
+
+[node name="Lead" type="Label" parent="Center/Panel/VBox/Hint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "Pulsa "
+
+[node name="Key" type="Label" parent="Center/Panel/VBox/Hint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "Esc"
+
+[node name="Trail" type="Label" parent="Center/Panel/VBox/Hint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = " para continuar"
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Continue" type="Button" parent="Center/Panel/VBox/Buttons"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_colors/font_hover_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("BtnNormal")
+theme_override_styles/hover = SubResource("BtnHover")
+theme_override_styles/pressed = SubResource("BtnPressed")
+text = "CONTINUAR"
+
+[node name="Exit" type="Button" parent="Center/Panel/VBox/Buttons"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_colors/font_hover_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_colors/font_pressed_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("BtnNormal")
+theme_override_styles/hover = SubResource("BtnHover")
+theme_override_styles/pressed = SubResource("BtnPressed")
+text = "SALIR"
+
+[node name="Privacy" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.412, 0.431, 0.529, 1)
+theme_override_font_sizes/font_size = 13
+text = "Privacidad: este juego no recopila ningún dato personal."
+horizontal_alignment = 1
