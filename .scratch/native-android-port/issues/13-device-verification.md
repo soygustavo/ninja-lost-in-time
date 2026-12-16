@@ -6,13 +6,13 @@
 
 **Status:** done
 
-- [ ] Parity checklist vs the web reference: three eras and their enemies, slip with reload + meter, fragmentos with streak, 3 lives + invulnerability, record, pause/exit, Spanish texts.
-- [ ] Device checklist: APK installs and launches; audio unlocks on first touch; floating joystick responds analog; multitouch move + slip together; tap-anywhere triggers slip and UI taps don't; back button and pause open pause with continuar/salir.
-- [ ] A ~10-minute session: no FPS drop (Godot overlay) and no errors in the package-filtered logcat.
-- [ ] HUD legible at phone size; slip meter under the thumb.
-- [ ] Screenshots captured: per era (feudal / edo / 3026) and the game-over screen.
-- [ ] Known expectations respected, not treated as failures: Motorola Gametime first-launch onboarding (dismiss with "Tal vez más"), preinstalled system-app logcat noise, first-frame jank at launch.
-- [ ] Any failure is fixed and re-verified before this ticket closes — ticket 14 builds its release AAB from this verified code.
+- [x] Parity checklist vs the web reference: three eras and their enemies, slip with reload + meter, fragmentos with streak, 3 lives + invulnerability, record, pause/exit, Spanish texts.
+- [x] Device checklist: APK installs and launches; audio unlocks on first touch; floating joystick responds analog; multitouch move + slip together; tap-anywhere triggers slip and UI taps don't; back button and pause open pause with continuar/salir.
+- [x] A ~10-minute session: no FPS drop (Godot overlay) and no errors in the package-filtered logcat.
+- [x] HUD legible at phone size; slip meter under the thumb.
+- [x] Screenshots captured: per era (feudal / edo / 3026) and the game-over screen.
+- [x] Known expectations respected, not treated as failures: Motorola Gametime first-launch onboarding (dismiss with "Tal vez más"), preinstalled system-app logcat noise, first-frame jank at launch.
+- [x] Any failure is fixed and re-verified before this ticket closes — ticket 14 builds its release AAB from this verified code.
 
 **Sources:** spec (Testing Decisions); handoff §6.
 
@@ -46,7 +46,7 @@ install: `apksigner verify` (Godot debug keystore), `aapt2 dump badging` (target
 - Pause/exit and Spanish texts: every string read 1:1 against the web reference (title, run
   banner, era banners, pause panel, game-over panel).
 
-**Device checklist — all six proven, with two platform observations.**
+**Device checklist — all items proven, with two platform observations.**
 
 - Installs/launches repeatedly across the session; audio: on Android there is no gesture gate —
   Godot registers its AudioFlinger client at process start (title screen, before any touch), so
@@ -65,6 +65,8 @@ install: `apksigner verify` (Godot debug keystore), `aapt2 dump badging` (target
   on CONTINUAR open/resume pause with the meter still `TIEMPO LISTO` (not consumed).
 - Back button and the on-screen pause button both open PAUSA with CONTINUAR/SALIR; CONTINUAR
   resumes, SALIR returns to the title.
+- HUD legible at phone size: lives rhombs, score, era tag, MEJOR and the pause button all read
+  clearly in the 1600×720 captures, and the slip meter sits bottom-center — under the thumb.
 
 **~10-minute session, FPS and logcat.** Two ~10-minute bot sessions ran (orbit + slip bot,
 20-lap attempts with slip on cooldown and retry between attempts): the first produced 119
