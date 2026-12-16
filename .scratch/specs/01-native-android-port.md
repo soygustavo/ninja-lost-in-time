@@ -2,11 +2,12 @@
 Type: spec
 Labels: ready-for-agent
 Date: 2026-12-15
+Updated: 2026-12-16
 ---
 
 # Spec: Ninja del Tiempo → native Android port (Godot 4)
 
-Synthesized from the closed wayfinder map [Chrono Ninja → native Android port (Godot 4)](../chrono-ninja-native/map.md), its four resolved tickets, the handoff doc (`/home/gus/.opencode/plan/chrono-ninja-native.md`), and the two research findings. Every decision below was already approved with the user; do not re-decide without asking.
+Synthesized from the closed wayfinder map [Chrono Ninja → native Android port (Godot 4)](../chrono-ninja-native/map.md), its four resolved tickets, the handoff doc (`/home/gus/.opencode/plan/chrono-ninja-native.md`), and the two research findings. Every decision below was already approved with the user; do not re-decide without asking. Revision 2026-12-16 (user change request): the game runs portrait-only, and the in-game text is updated for the mobile touch version — these two points supersede the handoff doc and map wording wherever they conflict.
 
 ## Problem Statement
 
@@ -19,11 +20,11 @@ Google Play's 2026 requirements make this non-trivial: new apps must be AABs, ta
 A native Godot 4 Android port of the web game, built in this repo (`/home/gus/Work/ninja lost in time/`), exported as a signed AAB ready for Google Play:
 
 - Same game: the same arena, the same three eras and their enemies, the same fragmentos (time fragments), vidas (lives), and deslizamiento temporal (time slip) — every rule copied 1:1 from the web reference, the living source of truth.
-- New input layer only where the platform forces it: floating joystick for movement, quick tap anywhere on the screen for time slip, multitouch, back button → pause.
-- All in-game text in Spanish, copied 1:1 from the web version; fixed dark palette; audio synthesized in code (self-contained project); adaptive icon derived from the existing `icon.svg`.
+- New input layer only where the platform forces it: floating joystick for movement, quick tap anywhere on the screen for time slip, multitouch, back button → pause — all designed for one-thumb play in portrait.
+- All in-game text in Spanish: the game's own wording copied 1:1 from the web version, and every control description rewritten for mobile touch (floating joystick, tap for time slip, pause/back — no keyboard or mouse references); fixed dark palette; audio synthesized in code (self-contained project); adaptive icon derived from the existing `icon.svg`.
 - Release mechanics that satisfy Play's gates: a gradle pipeline emitting a signed AAB (arm64-v8a + x86_64) with targetSdk 36 and verified 16 KB alignment; the privacy policy published on GitHub Pages before the listing; a static in-app "Privacidad" line.
 
-Every decision shaping this port was made in the closed wayfinder map: the toolchain was proven end-to-end on this machine and on the real device ([Prove the Godot → Android toolchain end-to-end](../chrono-ninja-native/issues/01-toolchain-proof.md)), the release path is locked ([Decide the release path](../chrono-ninja-native/issues/03-release-path.md)), the Play requirements are mapped ([What Google Play requires in 2026](../chrono-ninja-native/issues/02-play-requirements.md)), and the privacy policy is approved ([Privacy policy: where it lives, what the app says](../chrono-ninja-native/issues/04-privacy-policy.md)). Execution follows the handoff doc's F1–F8 checklist without re-deciding anything. The one open item — light theme vs dark-only — is deliberately deferred to polish (F6): ask the user at polish time, never decide it silently.
+Every decision shaping this port was made in the closed wayfinder map: the toolchain was proven end-to-end on this machine and on the real device ([Prove the Godot → Android toolchain end-to-end](../chrono-ninja-native/issues/01-toolchain-proof.md)), the release path is locked ([Decide the release path](../chrono-ninja-native/issues/03-release-path.md)), the Play requirements are mapped ([What Google Play requires in 2026](../chrono-ninja-native/issues/02-play-requirements.md)), and the privacy policy is approved ([Privacy policy: where it lives, what the app says](../chrono-ninja-native/issues/04-privacy-policy.md)). Execution follows the handoff doc's F1–F8 checklist without re-deciding anything — except the two user-requested revisions of 2026-12-16 noted above (portrait-only orientation, touch-adapted in-game text). The one open item — light theme vs dark-only — is deliberately deferred to polish (F6): ask the user at polish time, never decide it silently.
 
 ## User Stories
 
@@ -44,11 +45,11 @@ Player (Android phone user):
 13. As a player, I want 3 lives with 1.6 s of blinking invulnerability after a hit, so that I get fair recovery time instead of instant chain-deaths.
 14. As a player, I want a game-over screen — EL TIEMPO TE ATRAPÓ — with my survival time, fragments collected, the record, and a retry, so that I understand how I lost and want another run.
 15. As a player, I want my best score saved locally on the device, so that my record persists across sessions without an account.
-16. As a player, I want every screen's text in Spanish, exactly as the web version words it, so that the native port feels like the same game.
+16. As a player, I want every screen's text in Spanish — the game's wording exactly as the web version words it, and the control descriptions rewritten for touch (joystick, tap, pause) — so that the native port feels like the same game played on a phone.
 17. As a player, I want the Android back button to open pause rather than quit, so that I never lose a run by accident.
 18. As a player, I want a pause screen with continuar/salir, so that I can stop a run safely and deliberately.
 19. As a player, I want synthesized audio cues — slip whoosh down/up, pickup chime that rises with the streak, hit noise, era chord, drone shot — so that the game gives me the same feedback as the web version.
-20. As a player, I want landscape orientation and a HUD readable at phone size (life rhombs, score, era, slip meter under my thumb), so that I can play comfortably.
+20. As a player, I want the game locked to portrait orientation — it must never rotate to landscape — and a HUD readable at phone size (life rhombs, score, era, slip meter under my thumb), so that I can play comfortably one-handed in portrait.
 21. As a player, I want a static "Privacidad" line stating the game collects no personal data, so that I am informed and the store requirement is met in-app.
 22. As a player, I want smooth performance on my phone — no FPS drop over a 10-minute session — so that the game is fun rather than frustrating.
 23. As a player, I want audio to unlock on the first touch, so that sound works the first time I play despite Android's audio restrictions.
@@ -84,7 +85,7 @@ Engine, project, and scope
 
 - Godot 4 (pacman `godot` 4.7.2-2 + official 4.7.2-stable export templates); Unity rejected on account/license/weight grounds; native port, not WebView.
 - Project root is this repo (`/home/gus/Work/ninja lost in time/`); the handoff doc's original `/home/gus/Work/chrono-ninja/` is superseded. The web game (`~/Games/vibes/chrono-ninja/`) is the living reference for the rules and is never edited in this effort.
-- Story and rules preserved 1:1; only the input layer and the skin change. In-game text is Spanish, copied 1:1 from the web version. Project docs are split into a `docs/` folder per handoff F1 (vision, rules, controls, Godot map, Android, powerups handoff, verification).
+- Story and rules preserved 1:1; only the input layer and the skin change. In-game text is Spanish: the game's wording copied 1:1 from the web version, and all control text rewritten for mobile touch (no keyboard/mouse references anywhere). Project docs are split into a `docs/` folder per handoff F1 (vision, rules, controls, Godot map, Android, powerups handoff, verification).
 
 Game modules (built in the handoff's F2–F4 order)
 
@@ -97,7 +98,7 @@ Game modules (built in the handoff's F2–F4 order)
 - Era rotation every 22 s: dissolve current enemies and projectiles with bursts, announcement sign, 330/415/494→622 Hz chord.
 - Damage: −1 life, camera shake 0.5, red burst, 0.35 s noise + sawtooth 200→55 Hz; at 0 lives the game-over screen with stats + record (+ ¡Nuevo récord! when beaten).
 - Collisions are xz-only: enemy hit distance < 0.8, projectile < 0.42; the shuriken and the projectile are destroyed on hit.
-- HUD (CanvasLayer Control): life rhombs, score, era name, slip meter. Screens as Control panels: title (objective + controls), pause (continuar/salir), game over, help (controls table) — all Spanish text taken from the web version.
+- HUD (CanvasLayer Control): life rhombs, score, era name, slip meter — laid out for portrait. Screens as Control panels: title (objective + touch controls), pause (continuar/salir), game over, help (touch controls table: joystick to move, tap for time slip, pause/back button) — all Spanish text: web wording for the game's own strings, touch-adapted wording for controls.
 - Atmosphere: 3 orbiting vortex point-rings on the ground (speeds +0.1 / −0.16 / +0.24; 110/80/50 points) via MultiMesh or GPUParticles3D; ~130 rising ambient dust particles; a reusable pool of one-shot GPUParticles3D bursts.
 - Audio: every cue synthesized at startup into AudioStreamWAV PCM in GDScript (pickup with streak tone, hit, slip down/up, era chord, drone shot, fragment shimmer); no external files; audio unlocked on first touch.
 - Rendering: fixed dark palette (background #1a1b26, foreground #a9b1d6, accent #7aa2f7, plus the red/green/yellow/magenta/cyan/orange listed in handoff §1); WorldEnvironment glow (threshold ~0.78, strength ~0.6) so only emissives bloom. The light theme (system-following, ~#eceff4 background) is deferred: ask the user at polish (F6), never decide it silently.
@@ -117,8 +118,8 @@ Android export — the proven pipeline (six pinned quirks from the toolchain pro
 - Editor settings: JDK is temurin-21 (`/home/gus/.local/share/mise/installs/java/temurin-21`); the system OpenJDK 27 kills gradle 8.11.1. SDK root is the user-writable `~/Android/Sdk` (licenses accepted; `/opt/android-sdk` is read-only). Exports run as `env -u ANDROID_HOME -u ANDROID_SDK_ROOT godot --headless …`.
 - The gradle skeleton is installed headlessly with `--install-android-build-template` passed together with the export flag.
 - Mandatory project settings: ETC2/ASTC texture compression on, project icon set — the Android export fails validation otherwise.
-- Orientation: landscape (the handheld orientation enum; the proof used Sensor Landscape and the device rendered landscape).
-- Debug build: Godot's auto-generated debug keystore; package `com.apps77g.chrononinja` (renamed from the never-published `dev.omarchy.chrononinja`; permanent from first publication), no special permissions, landscape.
+- Orientation: portrait only — the game must never rotate to landscape (project setting `display/window/handheld/orientation = portrait`). Note: the toolchain proof used Sensor Landscape, so this setting is changed for this port.
+- Debug build: Godot's auto-generated debug keystore; package `com.apps77g.chrononinja` (renamed from the never-published `dev.omarchy.chrononinja`; permanent from first publication), no special permissions, portrait-only.
 
 Release signing and AAB (locked by the release-path decision)
 
@@ -137,7 +138,7 @@ Privacy (hosting + in-app, locked by the privacy-policy decision)
 
 Store assets
 
-- Adaptive icon from the web game's `icon.svg` (magick/rsvg-convert): adaptive foreground/background ≥ 432×432 and main icon ≥ 192×192, keeping critical artwork inside the 66 dp safe-zone circle; a separate flat 512×512 store icon (32-bit PNG with alpha, ≤ 1024 KB); dark-theme splash; feature graphic 1024×500; screenshots per era (16:9, ≥ 3 at 1920×1080 recommended) plus the game-over screen; title/description drafts within Play's text limits (30 / 80 / 4000 chars).
+- Adaptive icon from the web game's `icon.svg` (magick/rsvg-convert): adaptive foreground/background ≥ 432×432 and main icon ≥ 192×192, keeping critical artwork inside the 66 dp safe-zone circle; a separate flat 512×512 store icon (32-bit PNG with alpha, ≤ 1024 KB); dark-theme splash; feature graphic 1024×500; portrait phone screenshots per era (≥ 3 recommended, e.g., 1080×1920) plus the game-over screen; title/description drafts within Play's text limits (30 / 80 / 4000 chars).
 
 ## Testing Decisions
 
@@ -145,8 +146,8 @@ What makes a good test here: external behavior only. A test passes when the pack
 
 - Primary seam (the only gameplay seam): the packaged app on the real device ZY32CC37X9 (moto g30, Android 12, non-rooted, arm64). Flow: `adb -s ZY32CC37X9 install -r`, launch via monkey, package-filtered logcat through the `droidlog` skill (pass an explicit `package:` query — droidlog's `-p` flag only defines `package:mine`), manual play.
 - Toolchain gate before gameplay investment (F1): a minimal test-triangle build exported through the pinned pipeline, installed and launched on the device with clean logcat — validates the machine end-to-end before any game code exists.
-- Parity checklist against the web reference (handoff §6): the three eras and their enemies, slip with reload + meter, fragmentos with streak, 3 lives + invulnerability, record, pause/exit, Spanish texts.
-- Device checklist (handoff §6): APK installs and launches; audio unlocks on first touch; floating joystick responds analog; multitouch move + slip together; tap-anywhere triggers slip and UI taps don't; back button and pause open pause, and pause offers continuar/salir; a ~10-minute session with no FPS drop (Godot overlay) and no errors in the package-filtered logcat; screenshots per era (feudal/edo/3026) + the game-over screen; HUD legible at phone size with the slip meter under the thumb.
+- Parity checklist against the web reference (handoff §6): the three eras and their enemies, slip with reload + meter, fragmentos with streak, 3 lives + invulnerability, record, pause/exit, Spanish texts (game strings 1:1 from the web version; control strings touch-adapted).
+- Device checklist (handoff §6): APK installs and launches; screen stays locked to portrait (never rotates to landscape during play); audio unlocks on first touch; floating joystick responds analog; multitouch move + slip together; tap-anywhere triggers slip and UI taps don't; back button and pause open pause, and pause offers continuar/salir; a ~10-minute session with no FPS drop (Godot overlay) and no errors in the package-filtered logcat; screenshots per era (feudal/edo/3026) + the game-over screen; HUD legible at phone size in portrait layout with the slip meter under the thumb.
 - Determinism: the seeded run RNG (optional `--seed=N`) makes runs reproducible for debugging and for comparing against the web version's behavior.
 - Artifact verification on the release AAB (verify, don't trust): apksigner signature check; aapt2/bundletool on the merged manifest for targetSdkVersion 36, package `com.apps77g.chrononinja`, and 64-bit code; 16 KB page alignment via bundletool config dump and `zipalign -c -P 16`. The same checks were re-run on the debug build during the toolchain proof and passed.
 - Prior art: the toolchain-proof project (`.scratch/chrono-ninja-native/toolchain-proof/`) executed this exact pipeline end-to-end on 2026-12-15 — install, launch, logcat, and artifact checks all passed there; the execution session reuses the proven commands rather than rediscovering them.
@@ -167,7 +168,7 @@ What makes a good test here: external behavior only. A test passes when the pack
 - Sources of truth, in order: the handoff doc (`/home/gus/.opencode/plan/chrono-ninja-native.md` — every decision in it is user-approved; do not re-decide without asking), the closed wayfinder map (`.scratch/chrono-ninja-native/map.md`) and its four resolved tickets, the two findings (toolchain proof; Play requirements 2026), and the approved privacy draft (`.scratch/chrono-ninja-native/drafts/04-privacy-policy.md`).
 - Execution sequence: handoff F1–F8 — toolchain + scaffold → arena + player → enemies/spawner/fragmentos/lives/slip/score → HUD + Spanish screens + synthesized audio + seeded RNG → touch controls → polish → device verification → powerups handoff docs. The map resolved nothing further; an execution session runs the checklist straight through.
 - Path note: handoff F1 still says to create `/home/gus/Work/chrono-ninja/`; the map's Notes supersede it — the project lives in this repo.
-- Language convention: spec/map/docs in English; all in-game text in Spanish, copied 1:1 from the web version. The in-game title stays NINJA DEL TIEMPO — the repo folder name is not branding.
+- Language convention: spec/map/docs in English; all in-game text in Spanish — the game's wording copied 1:1 from the web version, control descriptions rewritten for mobile touch. The in-game title stays NINJA DEL TIEMPO — the repo folder name is not branding.
 - Calendar after execution: build → account registration (hours–days, no SLA; $25 fee, gov ID) → app setup + 14-day closed test with ~15 testers (a named human to-do; dropouts silently reset the clock, so buffer over the 12 minimum) → production application (usually ≤ ~7 days) → live. Realistically ~5–6 weeks after execution ends. Device verification is already satisfied by ZY32CC37X9 (real, non-rooted, Android 12).
 - The x86_64 ABI ships in the AAB per the release decision even though the proof device is arm64-only (AABs split per device — no download bloat).
 - The toolchain proof's export packed everything, including throwaway helpers; the execution project sets its own export filters.
