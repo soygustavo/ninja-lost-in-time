@@ -4,10 +4,12 @@
 ; a full-screen radial gradient — transparent to 42 % of the corner radius,
 ; then ramping to the accent #7aa2f7 at 30 % opacity at the corners (the web's
 ; `radial-gradient(ellipse at center, transparent 42%, accent-30% 100%)`,
-; farthest-corner). The GradientTexture2D fill radius is √2/2 in texture UV,
-; so the circle through the texture corners stretches to an ellipse through
-; the screen corners at any aspect — the same ellipse the web draws. UI colors
-; are sRGB literals (hex in comments), like game_over.tscn. The script fades
+; farthest-corner). The GradientTexture2D fill is FILL_RADIAL (1 — NOT 2,
+; which is FILL_SQUARE: square falloff bands peaking at ~15 % in the corners)
+; with a fill radius of √2/2 in texture UV, so the circle through the texture
+; corners stretches to an ellipse through the screen corners at any aspect —
+; the same ellipse the web draws. UI colors are sRGB literals (hex in
+; comments), like game_over.tscn. The script fades
 ; the whole rect's alpha over the web's 0.3 s; mouse_filter IGNORE keeps every
 ; click and (ticket 11's) tap falling through, like the web's pointer-events.
 
@@ -21,7 +23,7 @@ colors = PackedColorArray(0.478, 0.635, 0.969, 0, 0.478, 0.635, 0.969, 0, 0.478,
 gradient = SubResource("VignetteGrad")
 width = 256
 height = 256
-fill = 2
+fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1.2071, 0.5)
 

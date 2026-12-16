@@ -47,12 +47,14 @@ passing (ticket-03/04 precedent).
   spawns slow with the slip. `scripts/spawner.gd`'s comment records the decision.
 - **Slip state for the HUD (ticket 09):** `slip_state()` returns READY/ACTIVE/RELOADING —
   the web meter's label ternary (`slipTime > 0 ? 'TIEMPO LENTO' : slipCd > 0 ?
-  'RECARGANDO…' : 'TIEMPO LISTO'`); the meter fill derives from `slip_time`/`slip_cd`
-  and the two consts. **Stacking note:** SlipOverlay sits between gameplay and screens
+  'RECARGANDO…' : 'TIEMPO LISTO — ESPACIO'`); the meter fill derives from `slip_time`/
+  `slip_cd` and the two consts. (The "— ESPACIO" hint is desktop-key copy; ticket 09
+  may drop it for touch — its call.) **Stacking note:** SlipOverlay sits between gameplay and screens
   (web DOM order `hud < slipfx < screens`; Controls paint in tree order), so ticket
   09's HUD must join `main.tscn` BEFORE SlipOverlay to keep that stack — recorded in
   main.tscn's header comment and in docs/03.
-- **Vignette:** a radial `GradientTexture2D` (stops 0 / 0.42 / 1; accent #7aa2f7 at
+- **Vignette:** a radial `GradientTexture2D` (`FILL_RADIAL` — enum 1, not 2, which is
+  `FILL_SQUARE`; see the code-review pass below; stops 0 / 0.42 / 1; accent #7aa2f7 at
   alpha 0 → 0 → 0.3; fill radius √2/2 in texture UV, so the stretched ellipse passes
   through the screen corners at any aspect — the web's farthest-corner ellipse) on a
   full-rect `TextureRect`, faded via `modulate:a` over the web's 0.3 s CSS transition
@@ -83,5 +85,18 @@ passing (ticket-03/04 precedent).
   reload and released after it, pause + game-over freezes, the retry reset and the
   retry-key no-slip guard — all passing, then deleted. Windowed screenshots confirmed
   the render path: the accent ring mid-burst at the ninja, the blue-cornered vignette
-  (corner mean RGB (16.7, 22.2, 33.9) during the slip vs (0, 0, 0) after), the clear
-  frame after the slip, and shurikens flying back to full speed.
+  (corner mean RGB (33.5, 44.7, 68.2) during the slip ≈ accent × 0.3 over black, vs
+  (0, 0, 0) after), the clear frame after the slip, and shurikens flying back to full
+  speed.
+- **Code-review pass:** both axes independently caught the one real miss — the vignette
+  shipped with `fill = 2`, which on Godot 4.7.2 is `FILL_SQUARE`, not the `FILL_RADIAL`
+  every comment described: axis-aligned square falloff bands peaking at ~15 % accent in
+  the corners instead of the web's farthest-corner ellipse reaching 30 %. Fixed to
+  `fill = 1` and re-measured (gradient corner alpha 0.149 → 0.302; screenshot corner
+  mean RGB above) — the original "is the corner blue?" screenshot check could not see
+  it, so the fix's verification asserts corner *intensity*. Same pass: the comments
+  quoted the web ready label as `TIEMPO LISTO`, dropping the web's `— ESPACIO` suffix —
+  fixed in `run.gd` and `docs/01-rules.md`. Otherwise clean: every `## web:` quote
+  verified against the reference, no missing requirements, no scope creep, and the
+  burst-at-player shape's second occurrence (`start_slip()` mirroring `hurt()`) stays
+  inline until a third earns the helper.

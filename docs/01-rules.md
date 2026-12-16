@@ -31,7 +31,7 @@ Godot: a fixed `Camera3D` with equivalent framing, or a 3D project with clear bo
   projectiles, and spawn timers); the player uses real delta.
 - Grants **no** invulnerability (it only slows; dodging is skill).
 - Visual: bluish vignette/overlay + particle ring on activation; meter label states
-  (`TIEMPO LENTO` / `RECARGANDO…` / `TIEMPO LISTO`).
+  (`TIEMPO LENTO` / `RECARGANDO…` / `TIEMPO LISTO — ESPACIO`).
 - Audio: pitch-down 980→120 Hz sine 0.6 s + short noise on activation; pitch-up 180→760 Hz on end.
 
 ## Lives and damage

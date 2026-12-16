@@ -31,7 +31,7 @@ signal slip_ended() ## The slip ran out — the vignette fades out; ticket 10 wi
 
 enum State { TITLE, PLAYING, PAUSED, OVER }
 ## The slip's state for the HUD (ticket 09) — the web meter ternary:
-## ACTIVE → TIEMPO LENTO, RELOADING → RECARGANDO…, READY → TIEMPO LISTO.
+## ACTIVE → TIEMPO LENTO, RELOADING → RECARGANDO…, READY → TIEMPO LISTO — ESPACIO.
 enum SlipState { READY, ACTIVE, RELOADING }
 
 const START_LIVES := 3 ## web: `hearts = 3`.
@@ -108,7 +108,7 @@ func difficulty() -> float:
 
 
 ## The slip's state for the HUD (ticket 09) — the web meter's label ternary:
-## `slipTime > 0 ? 'TIEMPO LENTO' : slipCd > 0 ? 'RECARGANDO…' : 'TIEMPO LISTO'`.
+## `slipTime > 0 ? 'TIEMPO LENTO' : slipCd > 0 ? 'RECARGANDO…' : 'TIEMPO LISTO — ESPACIO'`.
 ## The meter fill is derivable from `slip_time`/`slip_cd` and the two consts.
 func slip_state() -> SlipState:
 	if slip_time > 0.0:
