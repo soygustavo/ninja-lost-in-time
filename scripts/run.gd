@@ -33,10 +33,11 @@ signal state_changed(state: State) ## The run's state moved — ticket 09's scre
 signal lives_changed(lives: int) ## A life was lost or reset — ticket 09's HUD life rhombs watch it.
 signal run_started()
 signal game_over(survived_seconds: float, fragments_taken: int, best: float, new_record: bool) ## The run ended (ticket 08 widens it): the game-over screen tells the whole story — time, fragments, record, ¡Nuevo récord!
-signal slip_started() ## The slip began — the vignette (slip_overlay.gd) fades in; ticket 10 wires the pitch-down cue.
-signal slip_ended() ## The slip ran out — the vignette fades out; ticket 10 wires the pitch-up cue.
-signal era_changed(era_index: int) ## The timeline shifted (ticket 06) — the spawner dissolves the field, the banner (era_banner.gd) signs the new era; ticket 09's HUD era tag and ticket 10's chord watch it too.
-signal fragment_collected(streak: int) ## A fragment was picked up (ticket 08) — no listener yet: ticket 10 wires the two-note streak tone `620·(1+min(streak,8)·0.12)` (web: `updateShards()`'s pickup branch).
+signal slip_started() ## The slip began — the vignette (slip_overlay.gd) fades in; the audio autoload (audio.gd) plays the pitch-down cue.
+signal slip_ended() ## The slip ran out — the vignette fades out; the audio autoload plays the pitch-up cue.
+signal era_changed(era_index: int) ## The timeline shifted (ticket 06) — the spawner dissolves the field, the banner (era_banner.gd) signs the new era; ticket 09's HUD era tag and the audio autoload's chord watch it too.
+signal fragment_collected(streak: int) ## A fragment was picked up (ticket 08) — the audio autoload plays the two-note streak tone `620·(1+min(streak,8)·0.12)` (web: `updateShards()`'s pickup branch).
+signal hit_landed() ## A hit landed (ticket 10) — emitted after `hurt()`'s guards, like the web's cue inside `hurt()`; the audio autoload plays the noise + sawtooth.
 
 enum State { TITLE, PLAYING, PAUSED, OVER }
 ## The slip's state for the HUD (ticket 09) — the web meter ternary:
@@ -183,7 +184,8 @@ func _process(delta: float) -> void:
 ## The timeline shift (web: `nextEra()`): advance the cycle, re-arm the 22 s
 ## clock and announce via `era_changed` — the spawner dissolves the field (web:
 ## the enemy loop bursts every enemy in its era color) and the banner signs the
-## new era. The web's 330/415/494→622 Hz chord arrives with ticket 10.
+## new era. The web's 330/415/494→622 Hz chord rides the signal into the audio
+## autoload.
 func _next_era() -> void:
 	era_index = (era_index + 1) % ERAS.size()
 	era_timer = ERA_SECONDS
@@ -233,7 +235,7 @@ static func format_score(value: float) -> String:
 ## while playing, with no slip active and no reload running — so any input
 ## source (the keyboard today, ticket 11's tap tomorrow) can call it freely.
 ## The world drops to 30 % and an accent particle ring bursts at the ninja;
-## the web's pitch-down/noise cues arrive with ticket 10 via `slip_started`.
+## the web's pitch-down/noise cue rides `slip_started` into the audio autoload.
 func start_slip() -> void:
 	if state != State.PLAYING or slip_cd > 0.0 or slip_time > 0.0:
 		return
@@ -332,7 +334,8 @@ func player_node() -> Node3D:
 ## restarts at 1; the window re-arms to 4 s (web: `streakTimer = 4`); the
 ## points are `40 + 15·min(streak, 8)` (web: `score += (40 + Math.min(streak,
 ## 8) * 15) * mult` — the ×2 `mult` is a powerup, out of scope). The web's
-## two-note streak tone rides the `fragment_collected` seam into ticket 10.
+## two-note streak tone rides the `fragment_collected` seam into the audio
+## autoload.
 func collect_fragment() -> void:
 	fragments_taken += 1
 	streak = streak + 1 if streak_timer > 0.0 else 1
@@ -344,7 +347,9 @@ func collect_fragment() -> void:
 ## One hit (web: `hurt()`): −1 life, 1.6 s invulnerability, camera shake, red
 ## burst at the ninja; at 0 lives the run ends with the survival time. The
 ## guard makes overlapping shurikens harmless — only the first hit lands.
-## (The hit's synthesized noise/sawtooth arrives with ticket 10.)
+## The hit's noise/sawtooth cue rides `hit_landed` into the audio autoload
+## (web: `noise(0.35, 0.3, 400)` + `sound(200, 0.4, 'sawtooth', 55, 0.22)`
+## inside `hurt()`).
 func hurt() -> void:
 	if state != State.PLAYING or invincible > 0.0:
 		return
@@ -354,6 +359,7 @@ func hurt() -> void:
 	var player := player_node()
 	if player != null:
 		spawn_burst(get_tree().current_scene, player.global_position, RED, HIT_BURST_COUNT, HIT_BURST_SPEED)
+	hit_landed.emit()
 	lives_changed.emit(lives)
 	if lives <= 0:
 		state = State.OVER

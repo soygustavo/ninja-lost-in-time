@@ -5,9 +5,9 @@
 ; panel (title.tscn's PanelBg, copied), accent 64 px "CONTROLES", the
 ; controls table (web `#help table`: 20 px column gap, 6 px row gap, 18 px,
 ; left-aligned — a GridContainer with `.key` accent keys and foreground
-; descriptions), and the dim "Pulsa cualquier tecla para cerrar". Two rows are
-; deliberately absent (help.gd): "M / Sonido" (no audio in the port until
-; ticket 10) and the powers paragraph (powerups are docs/05's, ticket 16);
+; descriptions), and the dim "Pulsa cualquier tecla para cerrar". The "M /
+; Sonido" row returns with ticket 10's audio (the `mute` action); the powers
+; paragraph is still deliberately absent (powerups are docs/05's, ticket 16);
 ; the "Esc / P" row drops "volver a todos los juegos" (a Game Vibes trip the
 ; native port has no launcher for). The table centers itself in the panel
 ; (web `margin: 12px auto`); the h1 gap is the 8 px MarginContainer + the
@@ -141,9 +141,23 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
 theme_override_font_sizes/font_size = 18
-text = "?"
+text = "M"
 
 [node name="Desc4" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)
+theme_override_font_sizes/font_size = 18
+text = "Sonido activado o no"
+
+[node name="Key5" type="Label" parent="Center/Panel/VBox/Table"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.478, 0.635, 0.969, 1)
+theme_override_font_sizes/font_size = 18
+text = "?"
+
+[node name="Desc5" type="Label" parent="Center/Panel/VBox/Table"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 0.694, 0.839, 1)

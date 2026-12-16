@@ -19,10 +19,11 @@ extends Node3D
 ## On pickup the fragment fires the cyan 16/4.5 burst at its spot (web:
 ## `burst(s.mesh.position, PALETTE.cyan, 16, 4.5)`) and hands the streak-
 ## scaled scoring to `Run.collect_fragment()` (web: `shardsTaken++`, the 4 s
-## streak window, `40 + 15·min(streak, 8)`). The spawn shimmer
-## (`sound(1560, 0.12, 'sine', 2080, 0.05)`) and the two-note streak tone
-## (`620·(1+min(streak,8)·0.12)`) arrive with ticket 10 — the run's
-## `fragment_collected` signal is the seam.
+## streak window, `40 + 15·min(streak, 8)`). Ticket 10's audio: the spawn
+## shimmer plays at the spawner's spawn site (web: `spawnShard()`), and the
+## two-note streak tone (`620·(1+min(streak,8)·0.12)`) rides the run's
+## `fragment_collected` signal into the audio autoload (web:
+## `updateShards()`'s pickup branch).
 ##
 ## Launch parameters (position, phase) are drawn by the spawner from the run's
 ## seeded RNG; this script owns the life, the pickup check and the dance.

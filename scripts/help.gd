@@ -12,11 +12,11 @@ extends Control
 ## so the state at close is the state help was open from (the web's
 ## `_helpFrom`).
 ##
-## Table rows 1:1 except two deliberate drops, both flagged in the resolution:
-## the "Esc / P" row loses "volver a todos los juegos" (a Game Vibes trip the
-## native port has no launcher for) and the "M / Sonido" row waits for ticket
-## 10 (the port has no audio or mute yet). The powers paragraph stays out with
-## the powerups (docs/05, ticket 16).
+## Table rows 1:1 except one deliberate drop and the powerups paragraph, both
+## flagged in the resolution: the "Esc / P" row loses "volver a todos los
+## juegos" (a Game Vibes trip the native port has no launcher for). The "M /
+## Sonido" row returned with ticket 10's audio (the `mute` action). The powers
+## paragraph stays out with the powerups (docs/05, ticket 16).
 ##
 ## Modal: the root is a full-rect mouse_filter STOP while visible — it blocks
 ## the GUI underneath (a deliberate divergence from the web's

@@ -28,6 +28,11 @@ extends Node3D
 ## parity call ("spawn timers" scale with the slip). The era shift does NOT
 ## touch the fragments (web: `nextEra()` clears enemies and bullets only), and
 ## a retry clears them silently (web: `reset()` removes the shard meshes).
+##
+## Ticket 10 hangs the audio module's two spawner-side call sites here — the
+## drone's `shot` plays `Audio.drone_shot()` and the fragment spawn plays
+## `Audio.shimmer()` (web: `fireBullet()` / `spawnShard()`); every other cue
+## rides a `Run` signal into the audio autoload.
 
 const SHURIKEN_SCENE := preload("res://scenes/shuriken.tscn")
 const CHASER_SCENE := preload("res://scenes/chaser.tscn")
@@ -174,10 +179,11 @@ func _spawn_drone() -> void:
 
 
 ## A drone fired (web: `fireBullet(e.mesh.position)`, called from the drone's
-## update): the bullet launches from the drone's position at flight altitude.
-## The web's shot cue (`sound(1200, 0.08, 'square', 300, 0.04)`) is deferred
-## to ticket 10.
+## update): the shot cue (web: `sound(1200, 0.08, 'square', 300, 0.04)` inside
+## `fireBullet()`) and then the bullet launches from the drone's position at
+## flight altitude.
 func _on_drone_shot(from: Vector3) -> void:
+	Audio.drone_shot()
 	_spawn_bullet(from)
 
 
@@ -244,8 +250,9 @@ func _aim_at_player(origin: Vector3) -> Vector3:
 ## from the ninja, y = 0.9, with the bob phase drawn from the run's RNG. The
 ## position draws happen inside the retry loop and the phase draw comes AFTER
 ## them — the web's stream order, kept so `--seed=N` reproduces a run. No
-## spawn poof: the web's `spawnShard()` is visually silent (its shimmer cue
-## `sound(1560, 0.12, 'sine', 2080, 0.05)` arrives with ticket 10).
+## spawn poof (the web's `spawnShard()` is visually silent), but the shimmer
+## cue plays here — web: `sound(1560, 0.12, 'sine', 2080, 0.05)` at the end of
+## `spawnShard()`.
 func _spawn_fragment() -> void:
 	var origin := _fragment_point()
 	var fragment := FRAGMENT_SCENE.instantiate() as Node3D
@@ -256,6 +263,7 @@ func _spawn_fragment() -> void:
 	# same frame, before any physics tick sees the fragment.
 	fragment.global_position = origin
 	fragment.phase = Run.rng.randf() * FRAGMENT_PHASE_SCALE
+	Audio.shimmer()
 
 
 ## web: `spawnShard()`'s position loop — two RNG draws per try (x, then z),

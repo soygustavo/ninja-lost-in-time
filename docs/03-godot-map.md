@@ -58,9 +58,14 @@
   with `MultiMeshInstance3D` or `GPUParticles3D`; ambient dust (`GPUParticles3D`, ~130 rising
   particles).
 - **Particle bursts**: a pool of reusable one-shot `GPUParticles3D` (one per event).
-- **Audio**: synthesize at startup in GDScript (`AudioStreamWAV` filling PCM) the cues of
-  [01-rules.md](01-rules.md) (pickup with streak tone, hit, slip down/up, era chord, drone shot,
-  fragment shimmer). No external files: self-contained project.
+- **Audio** (`audio.gd` autoload): synthesize at startup in GDScript (`AudioStreamWAV` filling
+  PCM) the cues of [01-rules.md](01-rules.md) (pickup with streak tone, hit, slip down/up, era
+  chord, drone shot, fragment shimmer). No external files: self-contained project. The run's
+  signals (`slip_started`/`slip_ended`/`era_changed`/`fragment_collected`/`hit_landed`) carry the
+  cues; the spawner calls `Audio.drone_shot()`/`Audio.shimmer()` where the web fires them. Audio
+  unlocks on the first touch (the web's AudioContext gesture gate — keys and clicks unlock too)
+  and the `mute` action (M) toggles mute, persisted in the run's ConfigFile like the web's
+  localStorage entry.
 - **Bloom**: `WorldEnvironment` with glow tuned (high threshold ~0.78, strength ~0.6) so only
   emissives bloom.
 - **RNG**: every spawn uses the run's RNG (determinism for seeded tests).
