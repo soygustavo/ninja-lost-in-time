@@ -67,9 +67,46 @@ explicit `package:` query — droidlog's `-p` flag only defines `package:mine`),
 - [x] `unzip -l <apk>` — no `.scratch` paths, no `export_presets.cfg`, no docs packed.
 
 All four ran against the debug APK rebuilt from HEAD on 2026-12-16 (ticket 13) and passed; the
-release AAB gets the same pass (plus the bundletool config dump) in ticket 14.
+release AAB gets its own pass below.
+
+### The release AAB pass (ticket 14)
+
+`apksigner` cannot open an AAB directly (it expects the APK layout — "Missing
+AndroidManifest.xml"), so the AAB gates are checked on the bundle itself plus the APKs bundletool
+generates from it. Commands (run from the repo root; `BT` = `java -jar
+~/Android/Sdk/bundletool/bundletool.jar`):
+
+- **Signature** — `jarsigner -verify build/chrononinja-release.aab` → `jar verified` (the PKIX
+  chain warning is expected: an upload cert is not CA-trusted), and
+  `keytool -printcert -jarfile build/chrononinja-release.aab` → the signing cert, whose SHA-1 /
+  SHA-256 must match `keytool -list -v -keystore ~/.private/chrononinja/upload-keystore.jks`
+  (the upload key Play registers). The apksigner pass proper:
+  `BT build-apks --bundle=build/chrononinja-release.aab --output=apks.apks
+  --ks=~/.private/chrononinja/upload-keystore.jks --ks-key-alias=upload`
+  (omit `--ks-pass` and bundletool prompts for it — user's terminal; or `pass:`/`file:`), then
+  `apksigner verify --print-certs` on a generated split APK → the upload cert.
+- **Merged manifest** — `BT dump manifest --bundle=build/chrononinja-release.aab`:
+  `package="com.apps77g.chrononinja"`, `android:versionCode="1"`, `android:versionName="1.0.0"`,
+  `<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/>`.
+- **64-bit code** — `unzip -l` on the AAB shows `base/lib/arm64-v8a/` **and** `base/lib/x86_64/`
+  (`libc++_shared.so` + `libgodot_android.so` each); `aapt2 dump badging` on a generated split
+  APK adds `native-code: 'arm64-v8a'`.
+- **16 KB page alignment** — `BT dump config --bundle=build/chrononinja-release.aab` →
+  `"uncompressNativeLibraries": {"enabled": true, "alignment": "PAGE_ALIGNMENT_16K"}` (what
+  Play applies when it builds the APKs); `zipalign -c -P 16 -v 4` on the AAB → `Verification
+  successful`; and on a generated split APK → the `.so` entries stored uncompressed and `(OK)`
+  at 16 KB alignment (the final installable form).
+- **No junk** — `unzip -l` on the AAB: no `.scratch` paths, no `export_presets.cfg`, no docs.
+- `BT validate --bundle=build/chrononinja-release.aab` → valid bundle (base module + dex).
+
+The whole chain was executed on 2026-12-16 against a dry-run AAB built from the ticket-13-verified
+code with a throwaway keystore supplied through the three `GODOT_ANDROID_KEYSTORE_RELEASE_*` env
+vars: every gate passed, and a release export without the keystore fails loudly at validation
+("Either Release Keystore, Release User AND Release Password settings must be configured OR none
+of them"). The real signed AAB runs the same commands once the user's upload keystore exists.
 
 Tool paths on this machine: `~/Android/Sdk/build-tools/36.1.0/{aapt2,zipalign,apksigner}`,
+`~/Android/Sdk/bundletool/bundletool.jar` (1.18.1, installed 2026-12-16),
 `~/Android/Sdk/platform-tools/adb`.
 
 ## Determinism

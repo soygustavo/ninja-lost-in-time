@@ -19,8 +19,12 @@
   `dev.omarchy.chrononinja`, permanent from first publication).
 - **No special permissions** (all permission options off).
 - Gradle build enabled (`gradle_build/use_gradle_build=true`), APK format for debug
-  (`gradle_build/export_format=0`), arm64-v8a only for the debug APK (the proof device is arm64;
-  the release AAB adds x86_64 per the release decision below).
+  (`gradle_build/export_format=0`), arm64-v8a only for the debug APK (the proof device is arm64).
+- **Two presets** since ticket 14: **"Android"** (this debug APK, unchanged) and **"Android
+  Release"** (the signed AAB, arm64-v8a + x86_64). The release build is a separate preset rather
+  than a flipped flag because `gradle_build/export_format` applies to debug *and* release exports
+  alike (engine behavior, read out of the 4.7.2-stable `export_plugin.cpp`): one preset cannot
+  emit both the debug APK and the release AAB. See "Release signing and AAB" below.
 - `version/code` is a plain incrementing integer from 1; `version/name` is semver (`1.0.0`, …).
 
 ## The six pinned quirks (every trap the pipeline hits)
@@ -101,18 +105,61 @@ Adaptive icon generated from `~/Games/vibes/chrono-ninja/icon.svg` with `magick`
 (foreground/background per density mipmap); dark-theme splash. The scaffold uses the plain
 512×512 project icon rendered from the same source.
 
-## Release signing and AAB (locked by the release-path decision)
+## Release signing and AAB (locked by the release-path decision; implemented by ticket 14)
 
-The signed AAB comes out of the **same proven gradle pipeline**: `gradle_build/export_format=1`
-(AAB) + `keystore/release*` from the preset, architectures **arm64-v8a + x86_64**. Upload keystore
-at `~/.private/chrononinja/upload-keystore.jks` (alias `upload`, password only in
-`export_presets.cfg`; **if a git remote is ever added, gitignore the presets file or switch to the
-keystore-password environment variable** — this repo has an `origin` remote, so ticket 14 must
-handle this). versionCode incremental from 1; versionName semver. **Re-verify, don't trust**:
-signature / targetSdk 36 / 16 KB alignment on the built artifact (see
-[06-verification.md](06-verification.md)). Play Console account registration happens **after** the
-port is built; the closed test (14 days, ~15 testers) is a human to-do. Full resolution:
-`.scratch/chrono-ninja-native/issues/03-release-path.md`.
+The signed AAB comes out of the **same proven gradle pipeline** through the second export
+preset, **"Android Release"** (`[preset.1]` in `export_presets.cfg`):
+`gradle_build/use_gradle_build=true`, `gradle_build/export_format=1` (AAB), architectures
+**arm64-v8a + x86_64**, `version/code=1` (plain incrementing integer — one bump per Play
+upload), `version/name="1.0.0"` (semver), package `com.apps77g.chrononinja`, `package/signed=true`,
+and the same icons/permissions/screen options as the debug preset.
+
+**Secret handling — the env-var branch of the decision.** This repo has an `origin` remote, so
+the release password never lives in `export_presets.cfg`: the preset carries only
+`keystore/release` (path) and `keystore/release_user` (`upload`), with
+`keystore/release_password=""`. Godot 4.7 reads those fields through `get_or_env`, so the
+password reaches the headless export via **`GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`** (with
+optional `GODOT_ANDROID_KEYSTORE_RELEASE_PATH` / `…_USER` overrides). The presets file stays
+tracked and secret-free; the keystore itself lives **outside the project**.
+
+**Human step — the upload keystore** (the user, in their own terminal; the password never passes
+through an agent session). Play App Signing: Google holds the app signing key and can reset a lost
+upload key, so losing the keystore file does not lose the app:
+
+```sh
+mkdir -p ~/.private/chrononinja && cd ~/.private/chrononinja
+keytool -genkeypair -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 \
+  -validity 10000 -alias upload
+```
+
+Alphanumeric password only (special characters can break exports); keystore password = key
+password (a Godot requirement); stored only in the user's password manager. Until that file
+exists, `--export-release "Android Release"` fails during preset validation — no artifact can be
+produced from a missing or half-configured keystore (verified 2026-12-16).
+
+**The release export** (user's terminal; the same env pattern as the debug exports):
+
+```sh
+cd "/home/gus/Work/ninja lost in time"
+read -rs GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD && export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
+env -u ANDROID_HOME -u ANDROID_SDK_ROOT godot --headless \
+  --export-release "Android Release" "$PWD/build/chrononinja-release.aab"
+unset GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD
+```
+
+(`read -rs` keeps the password out of the shell history.) The gradle skeleton wires
+`signingConfigs.release` into the release build type, so the bundle comes out signed with the
+upload key — Play requires the uploaded AAB itself to be signed (unsigned bundles are rejected
+with "All uploaded bundles must be signed").
+
+**Re-verify, don't trust**: signature / targetSdk 36 / package / 64-bit code / 16 KB alignment
+are checked on the built artifact — the full command list lives in
+[06-verification.md](06-verification.md). The pipeline was proven end-to-end on 2026-12-16 with
+a throwaway keystore supplied through the three env vars: the AAB built (~1 min warm, two ABIs),
+its embedded signature verified and fingerprint-matched against the keystore, and bundletool
+generated installable, 16 KB-aligned APKs from it (details in 06-verification.md). Play Console
+account registration happens **after** the port is built; the closed test (14 days, ~15 testers)
+is a human to-do. Full resolution: `.scratch/chrono-ninja-native/issues/03-release-path.md`.
 
 ## Privacy (hosted + in-app)
 
